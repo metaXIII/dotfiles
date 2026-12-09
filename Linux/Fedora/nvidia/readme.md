@@ -59,6 +59,11 @@ reload grub config
 sudo grub2-mkconfig -o /boot/grub2/grub.cfg && sudo dracut -f
 ```
 
+Don't forget to protect during update
+
+```bash
+sudo systemctl enable akmods-shutdown.service
+```
 
 ## Bonus 
 Do not forget to install flatpak apps for GE proton : 
@@ -66,3 +71,4 @@ Do not forget to install flatpak apps for GE proton :
 ```bash
 flatpak install net.davidotek.pupgui2
 ```
+
