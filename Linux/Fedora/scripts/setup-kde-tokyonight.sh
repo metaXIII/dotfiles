@@ -30,6 +30,22 @@ cp "$CONF_DIR/.local/share/konsole/TokyoNight.colorscheme" "$HOME/.local/share/k
 if [ ! -f "$HOME/.local/share/konsole/TokyoNight.profile" ]; then
     cp "$CONF_DIR/.local/share/konsole/TokyoNight.profile" "$HOME/.local/share/konsole/TokyoNight.profile"
 fi
+
+# Définir TokyoNight.profile comme profil Konsole par défaut si aucun n'est encore configuré
+KONSOLE_RC="$HOME/.config/konsolerc"
+CURRENT_KONSOLE_PROFILE=""
+if [ -f "$KONSOLE_RC" ]; then
+    CURRENT_KONSOLE_PROFILE="$(awk -F= '/^DefaultProfile=/{print $2; exit}' "$KONSOLE_RC")"
+fi
+if [ -z "$CURRENT_KONSOLE_PROFILE" ]; then
+    if command -v kwriteconfig6 &> /dev/null; then
+        kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "TokyoNight.profile"
+    else
+        mkdir -p "$HOME/.config"
+        printf '[Desktop Entry]\nDefaultProfile=TokyoNight.profile\n' >> "$KONSOLE_RC"
+    fi
+    echo "[✓] Profil Konsole par défaut défini sur TokyoNight.profile."
+fi
 echo "[✓] Thème Konsole TokyoNight (opacité 80 %, sans flou) installé."
 
 # 4. Copier le fond d'écran Tokyo Night Fuji

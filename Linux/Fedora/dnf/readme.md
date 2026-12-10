@@ -1,5 +1,7 @@
 # dnf config
 
+Le fichier prêt à l'emploi se trouve dans [`dnf.conf`](./dnf.conf) et est déployé automatiquement vers `/etc/dnf/dnf.conf` par `apply.sh --tags dnf`.
+
 location: `/etc/dnf/dnf.conf` :
 
 ```conf

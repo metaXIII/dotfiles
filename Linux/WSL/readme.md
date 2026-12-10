@@ -1,6 +1,8 @@
 # WSL
 
-## Installation et configuration de zsh
+> **Application automatique (recommandée)** : depuis la racine du dépôt dans WSL, lancez simplement `./apply.sh` (le profil `wsl` est détecté automatiquement : `packages` → `dotfiles` → `runtimes` → `tmux`).
+
+## Installation et configuration manuelle de zsh
 
 Sous **Fedora WSL** :
 ```bash

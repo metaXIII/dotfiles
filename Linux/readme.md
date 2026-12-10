@@ -1,7 +1,10 @@
 # Linux config
 
-- [Fedora](./Fedora)
-- [WSL](./WSL)
+> **Application automatique (recommandée)** : depuis la racine du dépôt, lancez `./apply.sh` (ou `./apply.sh --dry-run` pour simuler). Voir le [README principal](../readme.md) pour la liste complète des profils, tags et l'ordre d'exécution.
+
+- [Fedora](./Fedora/readme.md)
+- [WSL](./WSL/readme.md)
+- [Hardware MSI](./hardware/MSI/readme.md)
 
 ## Terminal (`tmux` style Windows Terminal + intégration Konsole)
 

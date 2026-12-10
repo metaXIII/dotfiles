@@ -1,5 +1,22 @@
 # Fedora Settings
 
+> **Orchestration automatique** : toutes les étapes ci-dessous (sauf les drivers Nvidia qui demandent un reboot MOK) sont chaînées dans le bon ordre par [`../../apply.sh`](../../apply.sh) :
+> ```bash
+> ../../apply.sh --profile fedora        # Standard (dnf, packages, dotfiles, fonts, runtimes, kde, tmux, flatpak)
+> ../../apply.sh --profile fedora-full   # + IA locale (Ollama + Cline)
+> ../../apply.sh --profile fedora-msi    # + archivage HDD MSI
+> ```
+>
+> **Ordre manuel recommandé** si vous lancez les commandes une par une :
+> 1. [`dnf`](./dnf/readme.md) (`/etc/dnf/dnf.conf`)
+> 2. `zsh` + `oh-my-posh` + dotfiles (`conf/.zshrc`, `conf/.config/zsh/*`)
+> 3. [`fonts`](./fonts/readme.md) (`JetBrainsMonoNL Nerd Font`)
+> 4. `SDKMAN!` et `nvm`
+> 5. `./scripts/setup-kde-tokyonight.sh` (avant `setup-tmux.sh` pour créer le profil Konsole `TokyoNight.profile`)
+> 6. `../scripts/setup-tmux.sh`
+> 7. [`apps`](./apps/readme.md) (Flatpak)
+> 8. Optionnel : IA locale, clavier (`./scripts/switch-fr.sh` / `./scripts/switch-en.sh`), [`nvidia`](./nvidia/readme.md)
+
 ## default shell ZSH
 
 ```bash
