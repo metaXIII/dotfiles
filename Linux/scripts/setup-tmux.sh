@@ -84,16 +84,18 @@ bind c   new-window -c "#{pane_current_path}"
 # Recharger cette configuration à chaud avec Ctrl+b r
 bind r source-file ~/.tmux.conf \; display-message "tmux.conf rechargé"
 
-# --- Barre de statut discrète (palette TokyoNight) ----------------------------
+# --- Barre de statut discrète & transparence (palette TokyoNight) -------------
+set -g window-style "bg=default"
+set -g window-active-style "bg=default"
 set -g status-position bottom
-set -g status-style "bg=#1a1b26,fg=#c0caf5"
+set -g status-style "bg=default,fg=#c0caf5"
 set -g status-left-length 30
-set -g status-left "#[fg=#1a1b26,bg=#7aa2f7,bold] #S #[fg=#7aa2f7,bg=#1a1b26] "
-set -g status-right "#[fg=#565f89]%H:%M "
-setw -g window-status-format " #[fg=#565f89]#I:#W "
-setw -g window-status-current-format " #[fg=#7aa2f7,bold]#I:#W "
-set -g pane-border-style "fg=#3b4261"
-set -g pane-active-border-style "fg=#7aa2f7"
+set -g status-left "#[fg=#1a1b26,bg=#7aa2f7,bold] #S #[fg=#7aa2f7,bg=default] "
+set -g status-right "#[fg=#565f89,bg=default]%H:%M "
+setw -g window-status-format " #[fg=#565f89,bg=default]#I:#W "
+setw -g window-status-current-format " #[fg=#7aa2f7,bg=default,bold]#I:#W "
+set -g pane-border-style "fg=#3b4261,bg=default"
+set -g pane-active-border-style "fg=#7aa2f7,bg=default"
 EOF
 
 if [ -f "$TMUX_CONF" ] && cmp -s "$TMP_CONF" "$TMUX_CONF"; then
