@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 switch-fr() {
     echo "=== Configuration du clavier en Français (AZERTY) pour Fedora ==="
 
@@ -81,3 +83,7 @@ switch-fr() {
         return 1
     fi
 }
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    switch-fr "$@"
+fi

@@ -1,11 +1,18 @@
 #!/bin/bash
 
 # Configuration
-DEST_BASE="/mnt/HDD/Medias"
+HDD_MOUNT="/mnt/HDD"
+DEST_BASE="${HDD_MOUNT}/Medias"
 JOURS=180  # Seuil d'inactivité en jours
 FOLDERS=("Documents" "Pictures" "Music" "Videos")
 LOG_DIR="$HOME/Logs/archive"
 OBSIDIAN_DIR="Obsidian"
+
+# Garde-fou critique : ne jamais archiver si le HDD n'est pas réellement monté
+if ! mountpoint -q "$HDD_MOUNT"; then
+    echo "[X] Erreur critique : $HDD_MOUNT n'est pas monté. Archivage annulé pour éviter d'écrire sur le NVMe." >&2
+    exit 1
+fi
 
 echo "=== Début du grand nettoyage et archivage ($JOURS jours d'inactivité) ==="
 mkdir -p "$LOG_DIR" 2>/dev/null

@@ -1,10 +1,11 @@
 # Dotfiles
 
-This is my Dotfiles
+This is my Dotfiles repository.
 
-They are not supposed to be used by everyone but hey, do yourself the pleasure if you want to
+They are tailored to my machines, but feel free to reuse anything useful.
 
-## Topics covered 
-- [Windows terminal](./Windows%20terminal)
+## Topics covered
+- [Linux](./Linux/readme.md) (Fedora, WSL, `tmux` + Konsole, hardware MSI)
+- [Windows](./Windows/readme.md) (Winget, Scoop, PowerShell, Windows Terminal)
 
-@metaxiii
+@metaXIII

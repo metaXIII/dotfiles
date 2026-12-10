@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 switch-en() {
     echo "=== Configuration du clavier en Anglais US (en_US / QWERTY) pour Fedora ==="
 
@@ -80,3 +82,7 @@ switch-en() {
         return 1
     fi
 }
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    switch-en "$@"
+fi

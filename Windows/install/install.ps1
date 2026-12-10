@@ -154,6 +154,9 @@ console_title_template = '{{ .Shell }} in {{ .Folder }}'
 version = 3
 final_space = true
 
+[palette]
+  grey = '#808080'
+
 [secondary_prompt]
   template = '❯❯ '
   foreground = 'magenta'
@@ -385,7 +388,7 @@ function rebase($number) {
     }
 }
 function reboot() {
-    shutdown /f /s /t 0
+    shutdown /f /r /t 0
 }
 function rmf($path) {
     Remove-Item -Force -Recurse -Verbose $path
@@ -395,19 +398,22 @@ function status() {
 }
 function uninstall($app) {
     winget uninstall $app
+}
+function reinstall($app) {
+    winget uninstall $app
     winget install $app
 }
 function update() {
     Write-Output "back up WSL"
     Write-Output $separator
     backup "wsl"
-    Write-Output "back up WSL"
-    Write-Output $separator
     Write-Output "upgrade via Winget"
+    Write-Output $separator
     winget upgrade --all
     Write-Output "upgrade via scoop"
     Write-Output $separator
-    apt update *
+    scoop update
+    scoop update '*'
 }
 function which ($command) {
     Get-Command -Name $command -ErrorAction SilentlyContinue |
