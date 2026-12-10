@@ -1,5 +1,29 @@
 # Linux config
 
-[Fedora](./Fedora)
+- [Fedora](./Fedora)
+- [WSL](./WSL)
 
-[WSL](./WSL)
+## Terminal (`tmux` style Windows Terminal + intégration Konsole)
+
+Le script [scripts/setup-tmux.sh](./scripts/setup-tmux.sh) :
+- installe `tmux` s'il n'est pas présent (`dnf` / `apt` / `pacman`) ;
+- génère `~/.tmux.conf` (shell `zsh`, TrueColor TokyoNight, souris, historique 50 000 lignes, raccourcis sans préfixe façon Windows Terminal) ;
+- si **Konsole (KDE)** est détecté, configure le profil par défaut pour lancer `tmux` directement (fermeture propre sans double `exit`) et crée un profil de secours `*(zsh sans tmux)*`.
+
+```bash
+chmod +x ./scripts/setup-tmux.sh
+./scripts/setup-tmux.sh
+```
+
+### Raccourcis configurés (`tmux`, sans préfixe `Ctrl+b`)
+
+| Action | Raccourci |
+| :--- | :--- |
+| **Scinder gauche / droite** | `Alt + Maj + D` |
+| **Scinder haut / bas** | `Alt + Maj + V` |
+| **Naviguer entre les panneaux** | `Alt + ← / → / ↑ / ↓` |
+| **Redimensionner les panneaux** | `Alt + Maj + ← / → / ↑ / ↓` |
+| **Égaliser la taille des panneaux** | `Alt + Maj + E` |
+| **Zoomer / dézoomer le panneau actif** | `Alt + Maj + Z` |
+| **Fermer le panneau actif** | `Ctrl + D` *(ou `exit`)* |
+| **Recharger `~/.tmux.conf` à chaud** | `Ctrl + b` puis `r` |
