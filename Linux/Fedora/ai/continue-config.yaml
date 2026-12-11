@@ -1,0 +1,29 @@
+name: Local Ollama (IntelliJ / VS Code)
+version: 1.0.0
+schema: v1
+
+models:
+  - name: Qwen2.5-Coder 3B (Autocomplete FIM)
+    provider: ollama
+    model: qwen2.5-coder:3b
+    apiBase: http://localhost:11434
+    roles:
+      - autocomplete
+    defaultCompletionOptions:
+      contextLength: 4096
+      temperature: 0.2
+    autocompleteOptions:
+      debounceDelay: 250
+      maxPromptTokens: 1024
+      onlyMyCode: true
+
+  - name: Qwen3-Coder 30B (Agent / Chat / Edit)
+    provider: ollama
+    model: qwen3-coder:30b
+    apiBase: http://localhost:11434
+    roles:
+      - chat
+      - edit
+      - apply
+    defaultCompletionOptions:
+      contextLength: 32768

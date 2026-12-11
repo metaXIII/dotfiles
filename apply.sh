@@ -111,7 +111,7 @@ ${C_BOLD}Options :${C_RESET}
 ${C_BOLD}Exemples :${C_RESET}
   ./apply.sh                                  # Auto-détection (Fedora ou WSL)
   ./apply.sh --dry-run                        # Vérifie ce qui serait appliqué
-  ./apply.sh --profile fedora-full            # Fedora + IA locale (Ollama/Cline)
+  ./apply.sh --profile fedora-full            # Fedora + IA locale (Ollama + Continue + Cline)
   ./apply.sh --profile fedora-msi             # Fedora + archivage HDD MSI
   ./apply.sh --tags dotfiles,kde,tmux         # Relance uniquement ces 3 étapes
   ./apply.sh --skip flatpak                   # Tout sauf les apps Flatpak
@@ -124,7 +124,7 @@ list_tasks() {
 ${C_BOLD}Profils disponibles :${C_RESET}
   auto         Détecte l'environnement (WSL -> wsl, Fedora -> fedora, autre -> minimal)
   fedora       dnf, packages, dotfiles, fonts, runtimes, kde, tmux, flatpak
-  fedora-full  fedora + ai (Ollama + Cline VS Code / IntelliJ)
+  fedora-full  fedora + ai (Ollama + Continue + Cline sur IntelliJ / VS Code)
   fedora-msi   fedora + msi-archiver (systemd user timer vers /mnt/HDD)
   wsl          packages, dotfiles, runtimes, tmux
   minimal      packages, dotfiles, tmux
@@ -138,7 +138,7 @@ ${C_BOLD}Tâches dans leur ordre d'exécution :${C_RESET}
   6. kde           Applique le thème KDE Plasma 6 Tokyo Night + Konsole + HTML Clock
   7. tmux          Configure ~/.tmux.conf + intégration Konsole (keytab, profils, raccourcis)
   8. flatpak       Ajoute Flathub et installe les apps Flatpak par défaut
-  9. ai            [opt-in] Modèle Ollama qwen3.5:9b + plugin Cline (VS Code / IntelliJ)
+  9. ai            [opt-in] Ollama + service systemd + modèles FIM/Agent + Continue & Cline (IntelliJ / VS Code)
  10. msi-archiver  [opt-in] Active le timer systemd utilisateur d'archivage vers /mnt/HDD
  11. keyboard-fr   [opt-in] Bascule clavier session + système + initramfs/LUKS en AZERTY
  12. keyboard-en   [opt-in] Bascule clavier session + système + initramfs/LUKS en QWERTY
@@ -545,7 +545,7 @@ task_runtimes() {
 }
 
 task_kde() {
-    task_header "kde" "Thème KDE Plasma 6 Tokyo Night, Konsole 80 % et HTML Clock"
+    task_header "kde" "Thème KDE Plasma 6 Tokyo Night, Konsole 90 % et HTML Clock"
 
     if [ "$HAS_KDE" -eq 0 ] && ! csv_contains "$ONLY_TAGS" "kde"; then
         status_skipped "Environnement KDE Plasma / Konsole non détecté."
@@ -617,63 +617,22 @@ task_flatpak() {
 }
 
 task_ai() {
-    task_header "ai" "Agents IA locaux (Ollama qwen3.5:9b + Cline VS Code / IntelliJ)"
+    task_header "ai" "IA locale (Ollama + service systemd + Continue FIM + Cline)"
 
-    local changed=0
-    local found_any=0
-
-    if command -v ollama >/dev/null 2>&1; then
-        found_any=1
-        if ollama list 2>/dev/null | awk '{print $1}' | grep -q '^qwen3\.5:9b$'; then
-            info "Modèle Ollama qwen3.5:9b déjà présent."
-        elif [ "$DRY_RUN" -eq 1 ]; then
-            info "Téléchargerait le modèle Ollama qwen3.5:9b"
-            changed=1
-        else
-            ollama pull qwen3.5:9b
-            changed=1
-        fi
-    else
-        info "ollama non détecté (ignoré)."
+    local script="$REPO_DIR/Linux/Fedora/scripts/setup-ai.sh"
+    if [ ! -f "$script" ]; then
+        status_skipped "Script introuvable : $script"
+        return 0
     fi
 
-    if command -v code >/dev/null 2>&1; then
-        found_any=1
-        if code --list-extensions 2>/dev/null | grep -qi '^saoudrizwan\.claude-dev$'; then
-            info "Extension VS Code Cline déjà installée."
-        elif [ "$DRY_RUN" -eq 1 ]; then
-            info "Installerait l'extension VS Code saoudrizwan.claude-dev"
-            changed=1
-        else
-            code --install-extension saoudrizwan.claude-dev
-            changed=1
-        fi
-    else
-        info "VS Code (code) non détecté (ignoré)."
+    if [ "$DRY_RUN" -eq 1 ]; then
+        bash "$script" --dry-run
+        status_dryrun "Exécuterait $script"
+        return 0
     fi
 
-    if command -v idea >/dev/null 2>&1; then
-        found_any=1
-        if [ "$DRY_RUN" -eq 1 ]; then
-            info "Installerait le plugin IntelliJ bot.cline"
-            changed=1
-        else
-            idea installPlugins bot.cline
-            changed=1
-        fi
-    else
-        info "IntelliJ IDEA (idea) non détecté (ignoré)."
-    fi
-
-    if [ "$found_any" -eq 0 ]; then
-        status_skipped "Aucun outil cible détecté (ollama / code / idea)."
-    elif [ "$changed" -eq 0 ]; then
-        status_ok "Outils IA locaux déjà configurés."
-    elif [ "$DRY_RUN" -eq 1 ]; then
-        status_dryrun "Configurerait Ollama / Cline."
-    else
-        status_changed "Outils IA locaux configurés."
-    fi
+    bash "$script"
+    status_changed "Outils IA locaux configurés (voir Linux/Fedora/ai/readme.md)."
 }
 
 task_msi_archiver() {

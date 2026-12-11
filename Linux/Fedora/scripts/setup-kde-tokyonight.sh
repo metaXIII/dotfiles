@@ -24,7 +24,7 @@ mkdir -p "$HOME/.local/share/color-schemes"
 cp "$CONF_DIR/.local/share/color-schemes/TokyoNight.colors" "$HOME/.local/share/color-schemes/TokyoNight.colors"
 echo "[✓] Schéma de couleurs TokyoNight.colors installé."
 
-# 3. Copier le thème et profil Konsole Tokyo Night (Opacity=0.8, Blur=false)
+# 3. Copier le thème et profil Konsole Tokyo Night (Opacity=0.9, Blur=false)
 mkdir -p "$HOME/.local/share/konsole"
 cp "$CONF_DIR/.local/share/konsole/TokyoNight.colorscheme" "$HOME/.local/share/konsole/TokyoNight.colorscheme"
 if [ ! -f "$HOME/.local/share/konsole/TokyoNight.profile" ]; then
@@ -46,7 +46,7 @@ if [ -z "$CURRENT_KONSOLE_PROFILE" ]; then
     fi
     echo "[✓] Profil Konsole par défaut défini sur TokyoNight.profile."
 fi
-echo "[✓] Thème Konsole TokyoNight (opacité 80 %, sans flou) installé."
+echo "[✓] Thème Konsole TokyoNight (opacité 90 %, sans flou) installé."
 
 # 4. Copier le fond d'écran Tokyo Night Fuji
 WALLPAPER_SRC="$CONF_DIR/wallpapers/tokyo-night-fuji.jpg"

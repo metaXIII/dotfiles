@@ -47,10 +47,10 @@ Les tâches s'enchaînent **toujours dans cet ordre précis** afin de respecter 
 | **3** | `dotfiles` | Déploie `~/.zshrc` et `~/.config/zsh/{aliases.cfg,env.cfg,zen.toml}` (lien symbolique par défaut, `--copy` possible, backup `.bak` auto) | [`Linux/Fedora/conf/`](./Linux/Fedora/conf) ou [`Linux/WSL/env/`](./Linux/WSL/env) | Tous |
 | **4** | `fonts` | Installe la police `JetBrainsMonoNL Nerd Font` et rafraîchit `fc-cache` | [`Linux/Fedora/fonts/readme.md`](./Linux/Fedora/fonts/readme.md) | `fedora`, `fedora-full`, `fedora-msi` |
 | **5** | `runtimes` | Installe `SDKMAN!` et `nvm` (sans polluer `~/.zshrc`, déjà gérés par `env.cfg`) | [`Linux/Fedora/readme.md`](./Linux/Fedora/readme.md) | `fedora*`, `wsl` |
-| **6** | `kde` | Applique le thème KDE Plasma 6 Tokyo Night, Papirus-Dark, fond d'écran, Konsole 80 % (profil par défaut `TokyoNight.profile`), Noto Emoji et widget HTML Clock | [`Linux/Fedora/scripts/setup-kde-tokyonight.sh`](./Linux/Fedora/scripts/setup-kde-tokyonight.sh) | `fedora*` *(si KDE détecté)* |
+| **6** | `kde` | Applique le thème KDE Plasma 6 Tokyo Night, Papirus-Dark, fond d'écran, Konsole 90 % (profil par défaut `TokyoNight.profile`), Noto Emoji et widget HTML Clock | [`Linux/Fedora/scripts/setup-kde-tokyonight.sh`](./Linux/Fedora/scripts/setup-kde-tokyonight.sh) | `fedora*` *(si KDE détecté)* |
 | **7** | `tmux` | Génère `~/.tmux.conf` (style Windows Terminal) et configure Konsole (`tmux.keytab`, lancement direct tmux, profil de secours, libération `Ctrl+(`/`)`) | [`Linux/scripts/setup-tmux.sh`](./Linux/scripts/setup-tmux.sh) | Tous |
 | **8** | `flatpak` | Ajoute Flathub et installe les apps par défaut (ProtonUp-Qt, Bitwarden, Spotify, Obsidian, Signal, Pika Backup) | [`Linux/Fedora/apps/readme.md`](./Linux/Fedora/apps/readme.md) | `fedora`, `fedora-full`, `fedora-msi` |
-| **9** | `ai` | *(Opt-in)* Télécharge `qwen3.5:9b` sur Ollama + installe le plugin Cline sur VS Code / IntelliJ IDEA | [`Linux/Fedora/readme.md`](./Linux/Fedora/readme.md) | `fedora-full` ou `--tags ai` |
+| **9** | `ai` | *(Opt-in)* Installe/configure Ollama (override systemd), télécharge les modèles FIM + Agent (`qwen2.5-coder:3b` + `qwen3-coder:30b` sur desktop ou profil laptop), déploie `~/.continue/config.yaml` et installe Continue + Cline sur IntelliJ / VS Code | [`Linux/Fedora/scripts/setup-ai.sh`](./Linux/Fedora/scripts/setup-ai.sh) & [`Linux/Fedora/ai/readme.md`](./Linux/Fedora/ai/readme.md) | `fedora-full` ou `--tags ai` |
 | **10** | `msi-archiver` | *(Opt-in)* Lie et active le timer systemd utilisateur d'archivage mensuel vers `/mnt/HDD` | [`Linux/hardware/MSI/`](./Linux/hardware/MSI/readme.md) | `fedora-msi` ou `--tags msi-archiver` |
 | **11** | `keyboard-fr` | *(Opt-in)* Bascule clavier session + système + initramfs/LUKS en **AZERTY** | [`Linux/Fedora/scripts/switch-fr.sh`](./Linux/Fedora/scripts/switch-fr.sh) | `--tags keyboard-fr` |
 | **12** | `keyboard-en` | *(Opt-in)* Bascule clavier session + système + initramfs/LUKS en **QWERTY** | [`Linux/Fedora/scripts/switch-en.sh`](./Linux/Fedora/scripts/switch-en.sh) | `--tags keyboard-en` |
@@ -68,7 +68,7 @@ Les tâches s'enchaînent **toujours dans cet ordre précis** afin de respecter 
 
 # Choisir un profil précis
 ./apply.sh --profile fedora        # Poste Fedora standard (KDE + Flatpak)
-./apply.sh --profile fedora-full   # Fedora + IA locale (Ollama + Cline)
+./apply.sh --profile fedora-full   # Fedora + IA locale (Ollama + Continue + Cline)
 ./apply.sh --profile fedora-msi    # Fedora + archivage automatique vers /mnt/HDD
 ./apply.sh --profile wsl           # Environnement WSL (Zsh + runtimes + tmux)
 ./apply.sh --profile minimal       # Base légère (paquets + dotfiles + tmux)
@@ -95,7 +95,7 @@ Les tâches s'enchaînent **toujours dans cet ordre précis** afin de respecter 
 ## Documentation détaillée par sujet
 
 - [Linux](./Linux/readme.md) (Fedora, WSL, `tmux` + Konsole, hardware MSI)
-  - [Fedora](./Linux/Fedora/readme.md) (`dnf`, `apps`, `fonts`, `nvidia`, `Databases`)
+  - [Fedora](./Linux/Fedora/readme.md) (`dnf`, `apps`, `fonts`, `nvidia`, `Databases`, `ai`)
   - [WSL](./Linux/WSL/readme.md)
   - [Hardware MSI](./Linux/hardware/MSI/readme.md)
 - [Windows](./Windows/readme.md) (`apply.ps1`, Winget, Scoop, PowerShell, Windows Terminal)
