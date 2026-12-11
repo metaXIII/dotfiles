@@ -139,6 +139,7 @@ import datetime as dt
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 
@@ -242,6 +243,50 @@ def noaa_sunrise_sunset(target_date, lat, lon):
     sunset_dt = (base_utc + dt.timedelta(minutes=sunset_min)).astimezone(local_tz)
     return sunrise_dt, sunset_dt
 
+def is_knighttime_default_fallback(cycles):
+    """Détecte le planning statique par défaut de knighttimed (06:00-06:30 / 18:00-18:30)
+    renvoyé quand aucune localisation réelle ni horaire manuel n'est configuré dans KDE."""
+    if not cycles:
+        return False
+
+    # Si l'utilisateur a explicitement choisi Source=Times dans knighttimerc,
+    # des horaires fixes sont volontaires.
+    cfg_dir = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
+    kt_path = os.path.join(cfg_dir, "knighttimerc")
+    if os.path.isfile(kt_path):
+        cp = configparser.RawConfigParser(interpolation=None)
+        try:
+            cp.read(kt_path, encoding="utf-8")
+            if cp.get("General", "Source", fallback="Location") == "Times":
+                return False
+        except Exception:
+            pass
+
+    # Un vrai calcul astronomique varie chaque jour (équation du temps ~20-30 s/jour).
+    # Sans localisation, knighttimed renvoie exactement 12:00 / 06:00-06:30 / 18:00-18:30
+    # sur tous les jours.
+    signatures = set()
+    valid_count = 0
+    for cycle in cycles:
+        if len(cycle) < 5:
+            continue
+        valid_count += 1
+        times = tuple(
+            dt.datetime.fromtimestamp(ms / 1000.0, tz=dt.timezone.utc)
+            .astimezone(local_tz)
+            .strftime("%H:%M:%S")
+            for ms in cycle[:5]
+        )
+        signatures.add(times)
+
+    if len(signatures) == 1:
+        only = next(iter(signatures))
+        if only == ("12:00:00", "06:00:00", "06:30:00", "18:00:00", "18:30:00"):
+            return True
+        if valid_count >= 3:
+            return True
+    return False
+
 def query_knighttimed():
     """Interroge org.kde.NightTime.Manager (KDE Plasma 6.5+) pour le lever/coucher du jour."""
     try:
@@ -269,6 +314,8 @@ def query_knighttimed():
         sched = entries.get("Schedule", {}).get("data", [])
         if len(sched) == 2 and sched[0] == "dynamic":
             cycles = sched[1].get("data", [])
+            if is_knighttime_default_fallback(cycles):
+                return None
             best = None
             best_diff = None
             for cycle in cycles:
@@ -331,8 +378,43 @@ def read_kde_night_config():
 
     return None
 
+def parse_iso6709_coords(coord_str):
+    """Parse une coordonnée ISO 6709 de zone.tab (ex. +4852+00220 ou +404251-0740023)."""
+    m = re.match(r"^([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$", coord_str.strip())
+    if not m:
+        return None
+    lat_sign, lat_d, lat_m, lat_s, lon_sign, lon_d, lon_m, lon_s = m.groups()
+    lat = int(lat_d) + int(lat_m) / 60.0 + (int(lat_s) / 3600.0 if lat_s else 0.0)
+    lon = int(lon_d) + int(lon_m) / 60.0 + (int(lon_s) / 3600.0 if lon_s else 0.0)
+    if lat_sign == "-":
+        lat = -lat
+    if lon_sign == "-":
+        lon = -lon
+    return lat, lon
+
+def lookup_zonetab_coords(tz_name):
+    """Recherche les coordonnées d'un fuseau IANA dans /usr/share/zoneinfo/zone*.tab."""
+    if not tz_name:
+        return None
+    for path in ("/usr/share/zoneinfo/zone.tab", "/usr/share/zoneinfo/zone1970.tab"):
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                for line in f:
+                    if not line or line.startswith("#"):
+                        continue
+                    parts = line.rstrip("\n").split("\t")
+                    if len(parts) >= 3 and parts[2] == tz_name:
+                        coords = parse_iso6709_coords(parts[1])
+                        if coords is not None:
+                            return coords
+        except OSError:
+            pass
+    return None
+
 def timezone_fallback_coords():
-    """Déduit des coordonnées raisonnables à partir du fuseau horaire système."""
+    """Déduit des coordonnées raisonnables à partir du fuseau horaire KDE ou système."""
     tz_map = {
         "Europe/Paris": (48.8566, 2.3522, "Europe/Paris"),
         "Europe/Brussels": (50.8503, 4.3517, "Europe/Brussels"),
@@ -350,15 +432,29 @@ def timezone_fallback_coords():
         "Asia/Tokyo": (35.6762, 139.6503, "Asia/Tokyo"),
     }
     tz_name = ""
-    try:
-        link = os.path.realpath("/etc/localtime")
-        if "zoneinfo/" in link:
-            tz_name = link.split("zoneinfo/", 1)[1]
-    except OSError:
-        pass
+    cfg_dir = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
+    ktz_path = os.path.join(cfg_dir, "ktimezonedrc")
+    if os.path.isfile(ktz_path):
+        cp = configparser.RawConfigParser(interpolation=None)
+        try:
+            cp.read(ktz_path, encoding="utf-8")
+            tz_name = cp.get("TimeZones", "LocalZone", fallback="").strip()
+        except Exception:
+            pass
+    if not tz_name:
+        try:
+            link = os.path.realpath("/etc/localtime")
+            if "zoneinfo/" in link:
+                tz_name = link.split("zoneinfo/", 1)[1]
+        except OSError:
+            pass
     if tz_name in tz_map:
         lat, lon, label = tz_map[tz_name]
-        return lat, lon, f"NOAA fallback ({label}: {lat:.4f}, {lon:.4f})"
+        return lat, lon, f"NOAA fuseau horaire ({label}: {lat:.4f}, {lon:.4f})"
+    zt_coords = lookup_zonetab_coords(tz_name)
+    if zt_coords is not None:
+        lat, lon = zt_coords
+        return lat, lon, f"NOAA fuseau horaire ({tz_name}: {lat:.4f}, {lon:.4f})"
     return 48.8566, 2.3522, "NOAA fallback (Paris par défaut : 48.8566, 2.3522)"
 
 # Résolution par priorité
