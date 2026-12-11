@@ -33,4 +33,4 @@ Pour que le système exécute cet archivage mensuellement de manière persistant
 ```
 
 # Consulter le dernier log d'archivage généré :
-cat /home/meta/Logs/archive/archive-*.log | tail -n 50
+cat ~/Logs/archive/archive-*.log | tail -n 50
