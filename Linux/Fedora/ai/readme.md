@@ -82,6 +82,7 @@ Environment="OLLAMA_KV_CACHE_TYPE=q8_0"
 Environment="OLLAMA_CONTEXT_LENGTH=32768"
 Environment="OLLAMA_KEEP_ALIVE=15m"
 Environment="OLLAMA_MAX_LOADED_MODELS=2"
+Environment="OLLAMA_ORIGINS=moz-extension://*"
 ```
 
 | Variable | Effet |
@@ -91,10 +92,33 @@ Environment="OLLAMA_MAX_LOADED_MODELS=2"
 | `OLLAMA_CONTEXT_LENGTH=32768` | Contexte par défaut à 32k tokens (indispensable pour un agent comme Cline) |
 | `OLLAMA_KEEP_ALIVE=15m` | Garde les modèles chargés en mémoire 15 min entre deux requêtes |
 | `OLLAMA_MAX_LOADED_MODELS=2` | Permet de garder le modèle FIM (`3b`) et le modèle agent (`30b`) prêts sans rechargement disque incessant |
+| `OLLAMA_ORIGINS=moz-extension://*` | Autorise les extensions Firefox (CORS) à requêter Ollama en local |
 
 Vérification de la prise en compte :
 ```bash
 systemctl cat ollama.service
+```
+
+#### Autoriser les extensions Firefox (CORS)
+
+Pour autoriser une extension Firefox (ex. Page Assist, etc.) à requêter Ollama en local, ajoutez `OLLAMA_ORIGINS` dans l'override du service :
+
+```bash
+sudo systemctl edit ollama.service
+```
+
+Ajoutez (ou complétez) la section `[Service]` :
+
+```ini
+[Service]
+Environment="OLLAMA_ORIGINS=moz-extension://*"
+```
+
+Puis rechargez et redémarrez le service :
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart ollama
 ```
 
 ### Étape 3 — Télécharger les modèles (et nettoyer les anciens)
