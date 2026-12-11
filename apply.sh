@@ -135,7 +135,7 @@ ${C_BOLD}Tâches dans leur ordre d'exécution :${C_RESET}
   3. dotfiles      Déploie ~/.zshrc et ~/.config/zsh/{aliases.cfg,env.cfg,zen.toml}
   4. fonts         Installe JetBrainsMonoNL Nerd Font (desktop Linux)
   5. runtimes      Installe SDKMAN! et nvm (sans polluer ~/.zshrc)
-  6. kde           Applique le thème KDE Plasma 6 Tokyo Night + Konsole + HTML Clock
+  6. kde           Applique les thèmes KDE Plasma 6 Tokyo Night & Tokyo Day (switch auto lever/coucher), Konsole + HTML Clock
   7. tmux          Configure ~/.tmux.conf + intégration Konsole (keytab, profils, raccourcis)
   8. flatpak       Ajoute Flathub et installe les apps Flatpak par défaut
   9. ai            [opt-in] Ollama + service systemd + modèles FIM/Agent + Continue & Cline (IntelliJ / VS Code)
@@ -545,7 +545,7 @@ task_runtimes() {
 }
 
 task_kde() {
-    task_header "kde" "Thème KDE Plasma 6 Tokyo Night, Konsole 90 % et HTML Clock"
+    task_header "kde" "Thèmes KDE Plasma 6 Tokyo Night / Tokyo Day (switch auto solaire), Konsole 90 % et HTML Clock"
 
     if [ "$HAS_KDE" -eq 0 ] && ! csv_contains "$ONLY_TAGS" "kde"; then
         status_skipped "Environnement KDE Plasma / Konsole non détecté."
@@ -559,7 +559,8 @@ task_kde() {
     fi
 
     bash "$script"
-    status_changed "Configuration KDE Plasma 6 / Konsole / HTML Clock appliquée."
+    status_changed "Configuration KDE Plasma 6 (Tokyo Night / Tokyo Day + timer solaire) / Konsole / HTML Clock appliquée."
+    add_note "Switch manuel disponible à tout moment via 'tokyo-theme day | night | toggle | auto | status' (config : ~/.config/tokyo-theme.conf)."
     add_note "Si le widget 'HTML Clock' n'est pas encore sur votre panneau KDE, ajoutez-le puis relancez './apply.sh --tags kde'."
 }
 

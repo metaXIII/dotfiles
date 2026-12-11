@@ -96,6 +96,9 @@ setw -g window-status-format " #[fg=#565f89,bg=default]#I:#W "
 setw -g window-status-current-format " #[fg=#7aa2f7,bg=default,bold]#I:#W "
 set -g pane-border-style "fg=#3b4261,bg=default"
 set -g pane-active-border-style "fg=#7aa2f7,bg=default"
+
+# Surcharge dynamique du thème (Tokyo Day / Tokyo Night géré par tokyo-theme)
+if-shell '[ -f ~/.config/tmux/theme.conf ]' 'source-file ~/.config/tmux/theme.conf'
 EOF
 
 if [ -f "$TMUX_CONF" ] && cmp -s "$TMP_CONF" "$TMUX_CONF"; then
@@ -284,11 +287,45 @@ key End              +Shift-AppScreen  : scrollDownToBottom
 KEYTAB_EOF
     echo "[✓] Keytab Konsole écrit : $KEYTAB_PATH"
 
-    # 4b. Configurer le profil par défaut + profil de secours
+    # 4b. Configurer les profils Konsole (profil par défaut + TokyoNight/TokyoDay) et profil de secours
     DEFAULT_PROFILE=""
     if [ -f "$KONSOLE_RC" ]; then
         DEFAULT_PROFILE="$(awk -F= '/^DefaultProfile=/{print $2; exit}' "$KONSOLE_RC")"
     fi
+
+    configure_konsole_tmux_profile() {
+        local profile_file="$1"
+        local profile_path="$KONSOLE_DIR/$profile_file"
+        [ -f "$profile_path" ] || return 0
+
+        # Configurer Command=/usr/bin/tmux
+        if grep -q "^Command=${TMUX_BIN}$" "$profile_path"; then
+            echo "[i] Le profil Konsole ($profile_file) lance déjà tmux."
+        else
+            if grep -q '^Command=' "$profile_path"; then
+                sed -i "s|^Command=.*|Command=${TMUX_BIN}|" "$profile_path"
+            elif grep -q '^\[General\]' "$profile_path"; then
+                sed -i "/^\[General\]/a Command=${TMUX_BIN}" "$profile_path"
+            else
+                printf '\n[General]\nCommand=%s\n' "$TMUX_BIN" >> "$profile_path"
+            fi
+            echo "[✓] Profil Konsole ($profile_file) configuré pour démarrer sous tmux."
+        fi
+
+        # Activer KeyBindings=tmux dans le profil
+        if grep -q '^KeyBindings=tmux$' "$profile_path"; then
+            echo "[i] Le profil Konsole ($profile_file) utilise déjà KeyBindings=tmux."
+        elif grep -q '^KeyBindings=' "$profile_path"; then
+            sed -i 's|^KeyBindings=.*|KeyBindings=tmux|' "$profile_path"
+            echo "[✓] KeyBindings=tmux mis à jour dans $profile_file."
+        elif grep -q '^\[Keyboard\]' "$profile_path"; then
+            sed -i '/^\[Keyboard\]/a KeyBindings=tmux' "$profile_path"
+            echo "[✓] KeyBindings=tmux ajouté dans $profile_file."
+        else
+            printf '\n[Keyboard]\nKeyBindings=tmux\n' >> "$profile_path"
+            echo "[✓] Section [Keyboard] / KeyBindings=tmux ajoutée dans $profile_file."
+        fi
+    }
 
     if [ -n "$DEFAULT_PROFILE" ] && [ -f "$KONSOLE_DIR/$DEFAULT_PROFILE" ]; then
         PROFILE_PATH="$KONSOLE_DIR/$DEFAULT_PROFILE"
@@ -312,33 +349,13 @@ KEYTAB_EOF
             echo "[i] Profil de secours déjà présent : $FALLBACK_PROFILE"
         fi
 
-        # Configurer Command=/usr/bin/tmux
-        if grep -q "^Command=${TMUX_BIN}$" "$PROFILE_PATH"; then
-            echo "[i] Le profil Konsole ($DEFAULT_PROFILE) lance déjà tmux."
-        else
-            if grep -q '^Command=' "$PROFILE_PATH"; then
-                sed -i "s|^Command=.*|Command=${TMUX_BIN}|" "$PROFILE_PATH"
-            elif grep -q '^\[General\]' "$PROFILE_PATH"; then
-                sed -i "/^\[General\]/a Command=${TMUX_BIN}" "$PROFILE_PATH"
-            else
-                printf '\n[General]\nCommand=%s\n' "$TMUX_BIN" >> "$PROFILE_PATH"
+        configure_konsole_tmux_profile "$DEFAULT_PROFILE"
+        # Appliquer aussi aux profils TokyoNight / TokyoDay pour le switch jour/nuit
+        for extra_profile in "TokyoNight.profile" "TokyoDay.profile"; do
+            if [ "$extra_profile" != "$DEFAULT_PROFILE" ] && [ -f "$KONSOLE_DIR/$extra_profile" ]; then
+                configure_konsole_tmux_profile "$extra_profile"
             fi
-            echo "[✓] Profil Konsole ($DEFAULT_PROFILE) configuré pour démarrer sous tmux."
-        fi
-
-        # Activer KeyBindings=tmux dans le profil
-        if grep -q '^KeyBindings=tmux$' "$PROFILE_PATH"; then
-            echo "[i] Le profil Konsole ($DEFAULT_PROFILE) utilise déjà KeyBindings=tmux."
-        elif grep -q '^KeyBindings=' "$PROFILE_PATH"; then
-            sed -i 's|^KeyBindings=.*|KeyBindings=tmux|' "$PROFILE_PATH"
-            echo "[✓] KeyBindings=tmux mis à jour dans $DEFAULT_PROFILE."
-        elif grep -q '^\[Keyboard\]' "$PROFILE_PATH"; then
-            sed -i '/^\[Keyboard\]/a KeyBindings=tmux' "$PROFILE_PATH"
-            echo "[✓] KeyBindings=tmux ajouté dans $DEFAULT_PROFILE."
-        else
-            printf '\n[Keyboard]\nKeyBindings=tmux\n' >> "$PROFILE_PATH"
-            echo "[✓] Section [Keyboard] / KeyBindings=tmux ajoutée dans $DEFAULT_PROFILE."
-        fi
+        done
     else
         echo "[i] Aucun profil Konsole personnalisé trouvé dans $KONSOLE_DIR."
     fi

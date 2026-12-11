@@ -1,0 +1,7 @@
+[Unit]
+Description=Bascule automatique Tokyo Day / Tokyo Night selon le lever et coucher de soleil
+After=graphical-session.target plasma-plasmashell.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/tokyo-theme auto --on-transition --quiet

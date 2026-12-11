@@ -38,12 +38,31 @@ curl -s "https://get.sdkman.io" | bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 ```
 
-## Thème KDE Plasma 6 (Tokyo Night + Papirus-Dark + Konsole 90 % + HTML Clock)
+## Thème KDE Plasma 6 (Tokyo Night / Tokyo Day + switch auto lever/coucher de soleil)
 ```bash
 chmod +x ./scripts/setup-kde-tokyonight.sh
 ./scripts/setup-kde-tokyonight.sh
 ```
-Le script installe également le widget [HTML Clock](https://github.com/MarcinOrlowski/html-clock-plasmoid) (`com.marcinorlowski.htmlclock`) et applique le layout Tokyo Night depuis [`conf/plasma/html-clock-layout.html`](./conf/plasma/html-clock-layout.html) (police `JetBrains Mono NL` + `Noto Emoji`, locale `fr_FR`). Si le widget n'est pas encore présent sur un panneau, ajoutez-le puis relancez le script.
+Le script installe les deux variantes complètes (**Tokyo Night** pour le soir/nuit et **Tokyo Day** pour la journée) :
+- **KDE Plasma 6** : palettes [`TokyoNight.colors`](./conf/.local/share/color-schemes/TokyoNight.colors) / [`TokyoDay.colors`](./conf/.local/share/color-schemes/TokyoDay.colors) + icônes `Papirus-Dark` / `Papirus-Light` + thème Plasma adaptatif (`default`, synchronise aussi GTK et le portail XDG pour Firefox/Flatpak/Electron)
+- **Fonds d'écran** : Mont Fuji version nuit ([`tokyo-night-fuji.jpg`](./conf/wallpapers/tokyo-night-fuji.jpg)) et jour ([`tokyo-day-fuji.jpg`](./conf/wallpapers/tokyo-day-fuji.jpg))
+- **Konsole & tmux** : schémas & profils `TokyoNight` / `TokyoDay` (opacité 90 %, bascule à chaud des sessions Konsole ouvertes + barre de statut `tmux`)
+- **Widget [HTML Clock](https://github.com/MarcinOrlowski/html-clock-plasmoid)** (`com.marcinorlowski.htmlclock`) : layouts dédiés nuit ([`html-clock-layout.html`](./conf/plasma/html-clock-layout.html)) et jour ([`html-clock-layout-day.html`](./conf/plasma/html-clock-layout-day.html)), police `JetBrains Mono NL` + `Noto Emoji`, locale `fr_FR`. Si le widget n'est pas encore sur un panneau, ajoutez-le puis relancez `tokyo-theme auto --force`.
+- **Switch automatique au lever / coucher de soleil** : active le timer systemd utilisateur `tokyo-theme-auto.timer` ([`tokyo-theme-auto.timer`](./conf/.config/systemd/user/tokyo-theme-auto.timer) + [`tokyo-theme-auto.service`](./conf/.config/systemd/user/tokyo-theme-auto.service)) qui appelle `~/.local/bin/tokyo-theme` ([`./scripts/switch-kde-theme.sh`](./scripts/switch-kde-theme.sh)).
+
+Les horaires de lever et coucher du soleil sont résolus automatiquement par ordre de priorité :
+1. Horaires fixes (`SUNRISE` / `SUNSET`) ou coordonnées (`LATITUDE` / `LONGITUDE`) définis dans `~/.config/tokyo-theme.conf` (avec décalages optionnels `SUNRISE_OFFSET_MINUTES` / `SUNSET_OFFSET_MINUTES`)
+2. Service natif KDE Plasma 6 NightTime (`knighttimed`, même localisation que Night Light dans *Configuration du système → Temps jour/nuit*)
+3. Coordonnées / horaires de `~/.config/knighttimerc` ou `~/.config/kwinrc` `[NightColor]`
+4. Calcul astronomique NOAA basé sur le fuseau horaire système (ex. `Europe/Paris`)
+
+```bash
+tokyo-theme status   # Affiche le thème actif, la source solaire et les heures lever/coucher
+tokyo-theme day      # Force Tokyo Day (préservé jusqu'au prochain coucher de soleil)
+tokyo-theme night    # Force Tokyo Night (préservé jusqu'au prochain lever de soleil)
+tokyo-theme toggle   # Inverse immédiatement jour <-> nuit
+tokyo-theme auto     # Resynchronise immédiatement selon l'heure solaire
+```
 
 ## IA locale (Ollama + Autocomplétion IntelliJ IDEA + Agent Cline)
 Configuration complète (installation Ollama, override systemd, modèles `qwen2.5-coder:3b` / `qwen3-coder:30b` ou profil laptop, plugin **Continue** pour l'autocomplétion FIM instantanée dans IntelliJ et **Cline** pour l'agent) : voir [`ai/readme.md`](./ai/readme.md).

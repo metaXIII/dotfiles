@@ -1,0 +1,13 @@
+[Unit]
+Description=Timer de bascule automatique Tokyo Day / Tokyo Night (lever / coucher de soleil)
+
+[Timer]
+# Vérification rapide après ouverture de session Plasma
+OnStartupSec=15s
+# Puis toutes les 5 minutes (no-op quasi instantané hors transition lever/coucher)
+OnCalendar=*:0/5
+AccuracySec=15s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

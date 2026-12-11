@@ -3,32 +3,47 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONF_DIR="$(cd "$SCRIPT_DIR/../conf" && pwd)"
+SWITCHER_SCRIPT="$SCRIPT_DIR/switch-kde-theme.sh"
 
-echo "=== Installation et application du thème KDE Plasma 6 Tokyo Night ==="
+echo "=== Installation du thème KDE Plasma 6 Tokyo Night / Tokyo Day (auto lever/coucher) ==="
 
-# 1. Installer les icônes Papirus-Dark (via DNF si dispo)
+# 1. Installer les icônes Papirus, Papirus-Dark et Papirus-Light (via DNF si dispo)
+NEED_PAPIRUS=0
 if [ ! -d "/usr/share/icons/Papirus-Dark" ] && [ ! -d "$HOME/.local/share/icons/Papirus-Dark" ]; then
-    if command -v dnf &> /dev/null; then
-        echo "-> Installation de papirus-icon-theme & papirus-icon-theme-dark..."
-        sudo dnf install -y papirus-icon-theme papirus-icon-theme-dark
-        echo "[✓] Icônes Papirus-Dark installées."
-    else
-        echo "[i] DNF non détecté : installez papirus-icon-theme manuellement."
-    fi
-else
-    echo "[i] Icônes Papirus-Dark déjà présentes."
+    NEED_PAPIRUS=1
+fi
+if [ ! -d "/usr/share/icons/Papirus-Light" ] && [ ! -d "$HOME/.local/share/icons/Papirus-Light" ]; then
+    NEED_PAPIRUS=1
 fi
 
-# 2. Copier le schéma de couleurs KDE Plasma 6 Tokyo Night
+if [ "$NEED_PAPIRUS" -eq 1 ]; then
+    if command -v dnf &> /dev/null; then
+        echo "-> Installation de papirus-icon-theme, papirus-icon-theme-dark & papirus-icon-theme-light..."
+        sudo dnf install -y papirus-icon-theme papirus-icon-theme-dark papirus-icon-theme-light
+        echo "[✓] Icônes Papirus (Dark & Light) installées."
+    else
+        echo "[i] DNF non détecté : installez papirus-icon-theme (dark & light) manuellement."
+    fi
+else
+    echo "[i] Icônes Papirus-Dark & Papirus-Light déjà présentes."
+fi
+
+# 2. Copier les schémas de couleurs KDE Plasma 6 (Tokyo Night + Tokyo Day)
 mkdir -p "$HOME/.local/share/color-schemes"
 cp "$CONF_DIR/.local/share/color-schemes/TokyoNight.colors" "$HOME/.local/share/color-schemes/TokyoNight.colors"
-echo "[✓] Schéma de couleurs TokyoNight.colors installé."
+cp "$CONF_DIR/.local/share/color-schemes/TokyoDay.colors" "$HOME/.local/share/color-schemes/TokyoDay.colors"
+echo "[✓] Schémas de couleurs TokyoNight.colors et TokyoDay.colors installés."
 
-# 3. Copier le thème et profil Konsole Tokyo Night (Opacity=0.9, Blur=false)
+# 3. Copier les thèmes et profils Konsole Tokyo Night & Tokyo Day (Opacity=0.9, Blur=false)
 mkdir -p "$HOME/.local/share/konsole"
 cp "$CONF_DIR/.local/share/konsole/TokyoNight.colorscheme" "$HOME/.local/share/konsole/TokyoNight.colorscheme"
+cp "$CONF_DIR/.local/share/konsole/TokyoDay.colorscheme" "$HOME/.local/share/konsole/TokyoDay.colorscheme"
+
 if [ ! -f "$HOME/.local/share/konsole/TokyoNight.profile" ]; then
     cp "$CONF_DIR/.local/share/konsole/TokyoNight.profile" "$HOME/.local/share/konsole/TokyoNight.profile"
+fi
+if [ ! -f "$HOME/.local/share/konsole/TokyoDay.profile" ]; then
+    cp "$CONF_DIR/.local/share/konsole/TokyoDay.profile" "$HOME/.local/share/konsole/TokyoDay.profile"
 fi
 
 # Définir TokyoNight.profile comme profil Konsole par défaut si aucun n'est encore configuré
@@ -44,36 +59,24 @@ if [ -z "$CURRENT_KONSOLE_PROFILE" ]; then
         mkdir -p "$HOME/.config"
         printf '[Desktop Entry]\nDefaultProfile=TokyoNight.profile\n' >> "$KONSOLE_RC"
     fi
-    echo "[✓] Profil Konsole par défaut défini sur TokyoNight.profile."
+    echo "[✓] Profil Konsole par défaut initialisé sur TokyoNight.profile."
 fi
-echo "[✓] Thème Konsole TokyoNight (opacité 90 %, sans flou) installé."
+echo "[✓] Thèmes & profils Konsole TokyoNight / TokyoDay (opacité 90 %, sans flou) installés."
 
-# 4. Copier le fond d'écran Tokyo Night Fuji
-WALLPAPER_SRC="$CONF_DIR/wallpapers/tokyo-night-fuji.jpg"
-WALLPAPER_DST="$HOME/Pictures/Wallpapers/tokyo-night-fuji.jpg"
-if [ -f "$WALLPAPER_SRC" ]; then
-    mkdir -p "$HOME/Pictures/Wallpapers"
-    cp "$WALLPAPER_SRC" "$WALLPAPER_DST"
-    echo "[✓] Fond d'écran copié dans $WALLPAPER_DST."
-fi
+# 4. Copier les fonds d'écran Tokyo Night & Tokyo Day Fuji
+mkdir -p "$HOME/Pictures/Wallpapers"
+for wp in tokyo-night-fuji.jpg tokyo-day-fuji.jpg; do
+    if [ -f "$CONF_DIR/wallpapers/$wp" ]; then
+        cp "$CONF_DIR/wallpapers/$wp" "$HOME/Pictures/Wallpapers/$wp"
+        echo "[✓] Fond d'écran copié : $HOME/Pictures/Wallpapers/$wp"
+    fi
+done
 
-# 5. Appliquer en direct sur la session KDE Plasma 6
-if command -v plasma-apply-lookandfeel &> /dev/null; then
-    plasma-apply-lookandfeel -a org.kde.breezedark.desktop
-    plasma-apply-colorscheme TokyoNight
-    plasma-apply-desktoptheme default
-    echo "[✓] Palette Tokyo Night + thème Plasma adaptatif appliqués."
-fi
-
-if [ -x /usr/libexec/plasma-changeicons ] && { [ -d "/usr/share/icons/Papirus-Dark" ] || [ -d "$HOME/.local/share/icons/Papirus-Dark" ]; }; then
-    /usr/libexec/plasma-changeicons Papirus-Dark
-    echo "[✓] Icônes Papirus-Dark appliquées."
-fi
-
-if command -v plasma-apply-wallpaperimage &> /dev/null && [ -f "$WALLPAPER_DST" ]; then
-    plasma-apply-wallpaperimage "$WALLPAPER_DST"
-    echo "[✓] Fond d'écran Tokyo Night Fuji appliqué."
-fi
+# 5. Copier les thèmes dynamiques tmux (Tokyo Night / Tokyo Day)
+mkdir -p "$HOME/.config/tmux"
+cp "$CONF_DIR/.config/tmux/tokyonight.conf" "$HOME/.config/tmux/tokyonight.conf"
+cp "$CONF_DIR/.config/tmux/tokyoday.conf" "$HOME/.config/tmux/tokyoday.conf"
+echo "[✓] Palettes tmux TokyoNight / TokyoDay copiées dans ~/.config/tmux/."
 
 # 6. Installer la police Noto Emoji et le widget HTML Clock (com.marcinorlowski.htmlclock)
 if command -v rpm &> /dev/null && ! rpm -q google-noto-emoji-fonts &> /dev/null; then
@@ -89,8 +92,8 @@ if command -v kpackagetool6 &> /dev/null; then
     if ! kpackagetool6 --type Plasma/Applet --list 2>/dev/null | grep -qx "$HTML_CLOCK_ID"; then
         echo "-> Téléchargement et installation du widget HTML Clock ($HTML_CLOCK_ID)..."
         if command -v curl &> /dev/null && command -v python3 &> /dev/null; then
-            PLASMOID_URL="$(curl -fsSL "https://api.github.com/repos/MarcinOrlowski/html-clock-plasmoid/releases/latest" \
-                | python3 -c "import json, sys; assets = json.load(sys.stdin).get('assets', []); print(next((a['browser_download_url'] for a in assets if a['name'].endswith('.plasmoid')), ''))" || true)"
+            PLASMOID_URL="$(curl -fsSL "https://api.github.com/repos/MarcinOrlowski/html-clock-plasmoid/releases/latest" 2>/dev/null \
+                | python3 -c "import json, sys; raw = sys.stdin.read().strip(); assets = json.loads(raw).get('assets', []) if raw else []; print(next((a['browser_download_url'] for a in assets if a['name'].endswith('.plasmoid')), ''))" || true)"
             if [ -n "$PLASMOID_URL" ]; then
                 TMP_PLASMOID="$(mktemp --suffix=.plasmoid)"
                 if curl -fsSL -o "$TMP_PLASMOID" "$PLASMOID_URL"; then
@@ -111,51 +114,71 @@ if command -v kpackagetool6 &> /dev/null; then
     fi
 fi
 
-# 7. Appliquer la configuration Tokyo Night sur le widget HTML Clock
-HTML_CLOCK_LAYOUT_FILE="$CONF_DIR/plasma/html-clock-layout.html"
+# Copier les layouts HTML Clock (nuit & jour) dans ~/.local/share/tokyo-theme/
+DATA_DIR="$HOME/.local/share/tokyo-theme"
+mkdir -p "$DATA_DIR"
+cp "$CONF_DIR/plasma/html-clock-layout.html" "$DATA_DIR/html-clock-layout.html"
+cp "$CONF_DIR/plasma/html-clock-layout-day.html" "$DATA_DIR/html-clock-layout-day.html"
+echo "[✓] Layouts HTML Clock (Night & Day) copiés dans $DATA_DIR."
+
+# 7. Installer la commande CLI ~/.local/bin/tokyo-theme et la config par défaut
+chmod +x "$SWITCHER_SCRIPT"
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$SWITCHER_SCRIPT" "$HOME/.local/bin/tokyo-theme"
+echo "[✓] Commande 'tokyo-theme' installée dans ~/.local/bin/tokyo-theme."
+
+USER_THEME_CONF="$HOME/.config/tokyo-theme.conf"
+if [ ! -f "$USER_THEME_CONF" ]; then
+    mkdir -p "$HOME/.config"
+    cp "$CONF_DIR/.config/tokyo-theme.conf" "$USER_THEME_CONF"
+    echo "[✓] Configuration créée : $USER_THEME_CONF"
+else
+    echo "[i] Configuration existante conservée : $USER_THEME_CONF"
+fi
+
+# 8. Installer et activer le timer systemd utilisateur (switch auto lever / coucher de soleil)
+SYSTEMD_USER_DIR="$HOME/.config/systemd/user"
+mkdir -p "$SYSTEMD_USER_DIR"
+cp "$CONF_DIR/.config/systemd/user/tokyo-theme-auto.service" "$SYSTEMD_USER_DIR/tokyo-theme-auto.service"
+cp "$CONF_DIR/.config/systemd/user/tokyo-theme-auto.timer" "$SYSTEMD_USER_DIR/tokyo-theme-auto.timer"
+
+if command -v systemctl &> /dev/null && systemctl --user status >/dev/null 2>&1; then
+    systemctl --user daemon-reload
+    systemctl --user enable --now tokyo-theme-auto.timer
+    echo "[✓] Timer systemd 'tokyo-theme-auto.timer' activé (bascule auto lever/coucher de soleil)."
+else
+    echo "[i] Session systemd --user indisponible : lancez 'systemctl --user enable --now tokyo-theme-auto.timer' depuis votre session KDE."
+fi
+
+# 9. Appliquer immédiatement le thème correspondant à l'heure actuelle (Tokyo Day ou Tokyo Night)
+"$SWITCHER_SCRIPT" auto --force
+
+# Vérifier si un widget HTML Clock est présent sur un panneau Plasma
 QDBUS_BIN="$(command -v qdbus6 || command -v qdbus-qt6 || true)"
-if [ -n "$QDBUS_BIN" ] && command -v python3 &> /dev/null && [ -f "$HTML_CLOCK_LAYOUT_FILE" ]; then
-    PLASMA_JS="$(python3 - "$HTML_CLOCK_LAYOUT_FILE" <<'PYEOF'
-import json, sys
-with open(sys.argv[1], "r", encoding="utf-8") as f:
-    layout = f.read().rstrip("\n")
-layout_js = json.dumps(layout, ensure_ascii=False)
-print(f"""
-var configured = 0;
-function configureWidgets(containers) {{
-    for (var i = 0; i < containers.length; i++) {{
+if [ -n "$QDBUS_BIN" ]; then
+    CLOCK_COUNT="$("$QDBUS_BIN" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+var count = 0;
+function check(containers) {
+    for (var i = 0; i < containers.length; i++) {
         var widgets = containers[i].widgets();
-        for (var j = 0; j < widgets.length; j++) {{
-            var w = widgets[j];
-            if (w.type === "com.marcinorlowski.htmlclock") {{
-                w.currentConfigGroup = ["Appearance"];
-                w.writeConfig("useUserLayout", true);
-                w.writeConfig("useCustomFont", true);
-                w.writeConfig("customFont", "JetBrains Mono NL,14,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0");
-                w.currentConfigGroup = ["Layout"];
-                w.writeConfig("layout", {layout_js});
-                w.currentConfigGroup = ["Locale"];
-                w.writeConfig("useSpecificLocaleEnabled", true);
-                w.writeConfig("useSpecificLocaleLocaleName", "fr_FR");
-                w.reloadConfig();
-                configured++;
-            }}
-        }}
-    }}
-}}
-configureWidgets(panels());
-configureWidgets(desktops());
-print(configured);
-""")
-PYEOF
-)"
-    CONFIGURED_COUNT="$("$QDBUS_BIN" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$PLASMA_JS" 2>/dev/null | tr -d '[:space:]' || true)"
-    if [ -n "$CONFIGURED_COUNT" ] && [ "$CONFIGURED_COUNT" != "0" ]; then
-        echo "[✓] Configuration HTML Clock appliquée ($CONFIGURED_COUNT widget(s) mis à jour)."
+        for (var j = 0; j < widgets.length; j++) {
+            if (widgets[j].type === "com.marcinorlowski.htmlclock") count++;
+        }
+    }
+}
+check(panels());
+check(desktops());
+print(count);
+' 2>/dev/null | tr -d '[:space:]' || true)"
+    if [ -n "$CLOCK_COUNT" ] && [ "$CLOCK_COUNT" != "0" ]; then
+        echo "[✓] Configuration HTML Clock appliquée ($CLOCK_COUNT widget(s) mis à jour)."
     else
-        echo "[i] Aucun widget HTML Clock trouvé sur les panneaux : ajoutez 'HTML Clock' au panneau puis relancez ce script (layout : $HTML_CLOCK_LAYOUT_FILE)."
+        echo "[i] Aucun widget HTML Clock trouvé sur les panneaux : ajoutez 'HTML Clock' au panneau puis relancez 'tokyo-theme auto --force'."
     fi
 fi
 
+echo ""
+"$SWITCHER_SCRIPT" status
 echo "---"
-echo "Terminé ! Lancez aussi ../../scripts/setup-tmux.sh pour l'intégration tmux + Konsole."
+echo "Terminé ! Commandes utiles : 'tokyo-theme day | night | toggle | auto | status'"
+echo "Lancez aussi ../../scripts/setup-tmux.sh pour l'intégration tmux + Konsole."
