@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "meta"
+            }
+        ],
+        "Description": "Centre le menu des applications (Kickoff) au milieu de l'écran sans déplacer le panneau",
+        "Id": "raise-kickoff-menu",
+        "Name": "Menu Kickoff au milieu de l'écran",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "javascript"
+}

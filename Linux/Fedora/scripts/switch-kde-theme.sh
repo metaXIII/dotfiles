@@ -465,27 +465,6 @@ find_html_clock_layout() {
     return 1
 }
 
-find_wallpaper() {
-    local variant="$1" # day | night
-    local filename="tokyo-night-fuji.jpg"
-    if [ "$variant" = "day" ]; then
-        filename="tokyo-day-fuji.jpg"
-    fi
-
-    local candidates=(
-        "$HOME/Pictures/Wallpapers/$filename"
-        "$CONF_DIR/wallpapers/$filename"
-    )
-    local p
-    for p in "${candidates[@]}"; do
-        if [ -n "$p" ] && [ -f "$p" ]; then
-            echo "$p"
-            return 0
-        fi
-    done
-    return 1
-}
-
 find_tmux_theme() {
     local variant="$1" # day | night
     local filename="tokyonight.conf"
@@ -652,23 +631,16 @@ apply_theme() {
             fi
         fi
 
-        # 3. Fond d'écran Tokyo Day / Tokyo Night Fuji
-        local wallpaper
-        wallpaper="$(find_wallpaper "$target" || true)"
-        if command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && [ -n "$wallpaper" ] && [ -f "$wallpaper" ]; then
-            plasma-apply-wallpaperimage "$wallpaper" >/dev/null 2>&1 || true
-        fi
-
-        # 4. Widget HTML Clock
+        # 3. Widget HTML Clock
         apply_html_clock_theme "$target"
     else
         log "[i] Session graphique KDE non détectée : seules les configs Konsole/tmux sont mises à jour."
     fi
 
-    # 5. Konsole (profil par défaut + sessions déjà ouvertes)
+    # 4. Konsole (profil par défaut + sessions déjà ouvertes)
     apply_konsole_theme "$target"
 
-    # 6. tmux (fichier dynamique + rechargement à chaud)
+    # 5. tmux (fichier dynamique + rechargement à chaud)
     apply_tmux_theme "$target"
 
     log "[✓] Thème appliqué : $label"

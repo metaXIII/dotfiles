@@ -177,6 +177,29 @@ print(count);
     fi
 fi
 
+# 10. Installer et activer le script KWin pour centrer le menu Kickoff au milieu de l'écran
+KWIN_SCRIPT_ID="raise-kickoff-menu"
+KWIN_SCRIPT_SRC="$CONF_DIR/.local/share/kwin/scripts/$KWIN_SCRIPT_ID"
+KWIN_SCRIPT_DST="$HOME/.local/share/kwin/scripts/$KWIN_SCRIPT_ID"
+if [ -d "$KWIN_SCRIPT_SRC" ]; then
+    mkdir -p "$KWIN_SCRIPT_DST/contents/code"
+    cp "$KWIN_SCRIPT_SRC/metadata.json" "$KWIN_SCRIPT_DST/metadata.json"
+    cp "$KWIN_SCRIPT_SRC/contents/code/main.js" "$KWIN_SCRIPT_DST/contents/code/main.js"
+    if command -v kwriteconfig6 &> /dev/null; then
+        kwriteconfig6 --file kwinrc --group Plugins --key "${KWIN_SCRIPT_ID}Enabled" true
+    else
+        mkdir -p "$HOME/.config"
+        if ! grep -q "^${KWIN_SCRIPT_ID}Enabled=" "$HOME/.config/kwinrc" 2>/dev/null; then
+            printf '\n[Plugins]\n%sEnabled=true\n' "$KWIN_SCRIPT_ID" >> "$HOME/.config/kwinrc"
+        fi
+    fi
+    if [ -n "$QDBUS_BIN" ]; then
+        "$QDBUS_BIN" org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$KWIN_SCRIPT_ID" >/dev/null 2>&1 || true
+        "$QDBUS_BIN" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    fi
+    echo "[✓] Script KWin '$KWIN_SCRIPT_ID' installé et activé (menu Kickoff centré à l'écran)."
+fi
+
 echo ""
 "$SWITCHER_SCRIPT" status
 echo "---"

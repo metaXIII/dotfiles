@@ -45,9 +45,10 @@ chmod +x ./scripts/setup-kde-tokyonight.sh
 ```
 Le script installe les deux variantes complètes (**Tokyo Night** pour le soir/nuit et **Tokyo Day** pour la journée) :
 - **KDE Plasma 6** : palettes [`TokyoNight.colors`](./conf/.local/share/color-schemes/TokyoNight.colors) / [`TokyoDay.colors`](./conf/.local/share/color-schemes/TokyoDay.colors) + icônes `Papirus-Dark` / `Papirus-Light` + thème Plasma adaptatif (`default`, synchronise aussi GTK et le portail XDG pour Firefox/Flatpak/Electron)
-- **Fonds d'écran** : Mont Fuji version nuit ([`tokyo-night-fuji.jpg`](./conf/wallpapers/tokyo-night-fuji.jpg)) et jour ([`tokyo-day-fuji.jpg`](./conf/wallpapers/tokyo-day-fuji.jpg))
+- **Fonds d'écran** : Mont Fuji version nuit ([`tokyo-night-fuji.jpg`](./conf/wallpapers/tokyo-night-fuji.jpg)) et jour ([`tokyo-day-fuji.jpg`](./conf/wallpapers/tokyo-day-fuji.jpg)) copiés dans `~/Pictures/Wallpapers/` pour sélection manuelle (non modifiés par `tokyo-theme`)
 - **Konsole & tmux** : schémas & profils `TokyoNight` / `TokyoDay` (opacité 90 %, bascule à chaud des sessions Konsole ouvertes + barre de statut `tmux`)
 - **Widget [HTML Clock](https://github.com/MarcinOrlowski/html-clock-plasmoid)** (`com.marcinorlowski.htmlclock`) : layouts dédiés nuit ([`html-clock-layout.html`](./conf/plasma/html-clock-layout.html)) et jour ([`html-clock-layout-day.html`](./conf/plasma/html-clock-layout-day.html)), police `JetBrains Mono NL` + `Noto Emoji`, locale `fr_FR`. Si le widget n'est pas encore sur un panneau, ajoutez-le puis relancez `tokyo-theme auto --force`.
+- **Script KWin `raise-kickoff-menu`** ([`main.js`](./conf/.local/share/kwin/scripts/raise-kickoff-menu/contents/code/main.js)) : centre le popup du menu des applications (Kickoff) horizontalement et verticalement au milieu de l'écran sans déplacer le panneau inférieur.
 - **Switch automatique au lever / coucher de soleil** : active le timer systemd utilisateur `tokyo-theme-auto.timer` ([`tokyo-theme-auto.timer`](./conf/.config/systemd/user/tokyo-theme-auto.timer) + [`tokyo-theme-auto.service`](./conf/.config/systemd/user/tokyo-theme-auto.service)) qui appelle `~/.local/bin/tokyo-theme` ([`./scripts/switch-kde-theme.sh`](./scripts/switch-kde-theme.sh)).
 
 Les horaires de lever et coucher du soleil sont résolus automatiquement par ordre de priorité :
