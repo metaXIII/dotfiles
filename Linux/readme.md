@@ -28,5 +28,7 @@ chmod +x ./scripts/setup-tmux.sh
 | **Redimensionner les panneaux** | `Alt + Maj + ← / → / ↑ / ↓` |
 | **Égaliser la taille des panneaux** | `Alt + Maj + E` |
 | **Zoomer / dézoomer le panneau actif** | `Alt + Maj + Z` |
+| **Remonter tout en haut de l'historique** | `Ctrl + Origine` *(Home)* |
+| **Revenir tout en bas de la fenêtre** | `Ctrl + Fin` *(End)* |
 | **Fermer le panneau actif** | `Ctrl + D` *(ou `exit`)* |
 | **Recharger `~/.tmux.conf` à chaud** | `Ctrl + b` puis `r` |

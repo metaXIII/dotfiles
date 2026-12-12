@@ -76,6 +76,10 @@ bind -n 'C-)' split-window -v -c "#{pane_current_path}"   # Ctrl + ) : haut / ba
 bind -n M-E select-layout -E                            # Alt + Maj + E : égaliser
 bind -n M-Z resize-pane -Z                              # Alt + Maj + Z : zoom / dézoom
 
+# Défiler tout en haut / revenir tout en bas de l'historique du panneau
+bind -n C-Home if-shell -F "#{pane_in_mode}" "send-keys -X history-top" "if-shell -F '#{alternate_on}' 'send-keys C-Home' 'copy-mode -e ; send-keys -X history-top'"
+bind -n C-End  if-shell -F "#{pane_in_mode}" "send-keys -X cancel" "if-shell -F '#{alternate_on}' 'send-keys C-End'"
+
 # Garder aussi le dossier courant sur les splits/fenêtres classiques (Ctrl+b)
 bind '"' split-window -v -c "#{pane_current_path}"
 bind %   split-window -h -c "#{pane_current_path}"
@@ -114,7 +118,7 @@ else
 fi
 
 # Recharger tmux si une session tourne déjà
-if [ -n "${TMUX:-}" ]; then
+if [ -n "${TMUX:-}" ] || tmux list-sessions &> /dev/null; then
     tmux source-file "$TMUX_CONF"
     echo "[✓] Configuration rechargée dans la session tmux active."
 fi
@@ -210,10 +214,10 @@ key Down  -Shift+Ansi-AppCuKeys+KeyPad : "\E[B"
 key Right -Shift+Ansi-AppCuKeys+KeyPad : "\E[C"
 key Left  -Shift+Ansi-AppCuKeys+KeyPad : "\E[D"
 
-key Home        +AppCuKeys+KeyPad : "\EOH"
-key End         +AppCuKeys+KeyPad : "\EOF"
-key Home        -AppCuKeys+KeyPad : "\E[H"
-key End         -AppCuKeys+KeyPad : "\E[F"
+key Home        -AnyMod+AppCuKeys+KeyPad : "\EOH"
+key End         -AnyMod+AppCuKeys+KeyPad : "\EOF"
+key Home        -AnyMod-AppCuKeys+KeyPad : "\E[H"
+key End         -AnyMod-AppCuKeys+KeyPad : "\E[F"
 
 key Insert        +KeyPad  : "\E[2~"
 key Delete        +KeyPad  : "\E[3~"
