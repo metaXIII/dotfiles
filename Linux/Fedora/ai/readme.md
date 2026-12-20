@@ -20,9 +20,11 @@ Contrairement au chat ou à un agent qui lit plusieurs fichiers et réfléchit p
 | Rôle | Modèle (`desktop`, RTX 5080 16 Go VRAM) | Modèle (`laptop`, XPS 9510 4 Go VRAM) | Plugin IntelliJ | Pourquoi ce choix |
 | :--- | :--- | :--- | :--- | :--- |
 | **Autocomplétion instantanée (FIM)** | `qwen2.5-coder:3b` (~1,9 Go) | `qwen2.5-coder:1.5b` (~1 Go) | **Continue** *(ou ProxyAI)* | Entraîné pour le FIM, contexte court (`4096`), latence quasi nulle |
-| **Agent / Refactor / Chat local** | `qwen3.5:9b` (~6,6 Go) | `qwen3.5:9b` (~6 Go) | **Cline** *(+ chat Continue)* | Conçu pour l'appel d'outils et les grands contextes (`32768` / `16384`) |
+| **Agent / Refactor / Chat local** | `qwen3.5:9b` (~6,6 Go) | `qwen3.5:2b` (~2,7 Go) | **Cline** *(+ chat Continue)* | Conçu pour l'appel d'outils et les grands contextes (`32768` sur desktop, `4096` sur laptop) |
 
 > **Note matériel (RTX 5080 — 16 Go VRAM)** : le modèle doit tenir **entièrement** dans la VRAM (poids + KV cache), sinon il déborde sur le CPU et devient lent. L'ancien `qwen3-coder:30b` (~19 Go) débordait ; `qwen3.5:9b` (~6,6 Go) tourne à 100 % GPU (~95 tokens/s, vérifié le 20/12/2026 avec `ollama ps`). Alternative code : `qwen2.5-coder:14b` (~9 Go).
+>
+> **Note matériel (XPS 9510 — RTX 3050 Ti 4 Go VRAM)** : `qwen3.5:9b` ne tient pas. Le profil `laptop` utilise `qwen3.5:2b` (62 tokens/s, 94 % GPU, mesuré le 20/12/2026), contexte `4096`, **sans** `OLLAMA_FLASH_ATTENTION` ni `OLLAMA_KV_CACHE_TYPE=q8_0` (avec : 10 tokens/s seulement) et `OLLAMA_MAX_LOADED_MODELS=1` (deux modèles ne tiennent pas ensemble dans 4 Go). Usage : reformulation, résumé, dépannage hors ligne.
 
 ---
 
@@ -41,7 +43,7 @@ chmod +x ../scripts/setup-ai.sh
 
 # Options utiles :
 ../scripts/setup-ai.sh --profile desktop       # Force qwen2.5-coder:3b + qwen3.5:9b (ctx 32768)
-../scripts/setup-ai.sh --profile laptop        # Force qwen2.5-coder:1.5b + qwen3.5:9b (ctx 16384)
+../scripts/setup-ai.sh --profile laptop        # Force qwen2.5-coder:1.5b + qwen3.5:2b (ctx 4096)
 ../scripts/setup-ai.sh --skip-plugins          # Utile si IntelliJ IDEA est actuellement ouvert
 ../scripts/setup-ai.sh --skip-systemd          # Sans modification sudo de systemd
 ```

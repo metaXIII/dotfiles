@@ -26,7 +26,8 @@ Options:
   --profile <auto|desktop|laptop>
                       Profil matériel (défaut: auto via VRAM GPU)
                       - desktop (>= 12 Go VRAM) : qwen2.5-coder:3b + qwen3.5:9b    (ctx 32768)
-                      - laptop  (< 12 Go VRAM)  : qwen2.5-coder:1.5b + qwen3.5:9b   (ctx 16384)
+                      - laptop  (< 12 Go VRAM)  : qwen2.5-coder:1.5b + qwen3.5:2b   (ctx 4096,
+                                                  sans Flash Attention ni KV q8_0, 1 modèle chargé)
   --dry-run           Simule les actions sans rien modifier
   --skip-systemd      Ne modifie pas /etc/systemd/system/ollama.service.d/override.conf
   --skip-models       Ne télécharge pas les modèles Ollama
@@ -98,13 +99,22 @@ case "$PROFILE" in
         AGENT_MODEL="qwen3.5:9b"
         AGENT_LABEL="Qwen3.5 9B (Agent / Chat / Edit)"
         OLLAMA_CONTEXT="32768"
+        OVERRIDE_FILTER=()
         ;;
     laptop)
         AUTOCOMPLETE_MODEL="qwen2.5-coder:1.5b"
         AUTOCOMPLETE_LABEL="Qwen2.5-Coder 1.5B (Autocomplete FIM)"
-        AGENT_MODEL="qwen3.5:9b"
-        AGENT_LABEL="Qwen3.5 9B (Agent / Chat / Edit)"
-        OLLAMA_CONTEXT="16384"
+        AGENT_MODEL="qwen3.5:2b"
+        AGENT_LABEL="Qwen3.5 2B (Agent / Chat / Edit)"
+        OLLAMA_CONTEXT="4096"
+        # Mesuré le 20/12/2026 sur le XPS 9510 (RTX 3050 Ti, 4 Go) avec qwen3.5:2b :
+        # Flash Attention + KV cache q8_0 font passer de 62 à 10 tokens/s -> retirés.
+        # Un seul modèle chargé à la fois, sinon les deux débordent des 4 Go.
+        OVERRIDE_FILTER=(
+            -e '/OLLAMA_FLASH_ATTENTION=/d'
+            -e '/OLLAMA_KV_CACHE_TYPE=/d'
+            -e 's/OLLAMA_MAX_LOADED_MODELS=[0-9]*/OLLAMA_MAX_LOADED_MODELS=1/'
+        )
         ;;
     *)
         echo "[!] Profil invalide : $PROFILE (valeurs autorisées : auto, desktop, laptop)" >&2
@@ -162,7 +172,8 @@ if [ "$SKIP_SYSTEMD" -eq 0 ] && command -v systemctl >/dev/null 2>&1 && { system
     TMP_OVERRIDE="$(mktemp)"
     trap 'rm -f "$TMP_OVERRIDE" "${TMP_CONTINUE:-}"' EXIT
 
-    sed "s/OLLAMA_CONTEXT_LENGTH=[0-9]*/OLLAMA_CONTEXT_LENGTH=$OLLAMA_CONTEXT/" \
+    sed -e "s/OLLAMA_CONTEXT_LENGTH=[0-9]*/OLLAMA_CONTEXT_LENGTH=$OLLAMA_CONTEXT/" \
+        "${OVERRIDE_FILTER[@]}" \
         "$AI_DIR/ollama-override.conf" > "$TMP_OVERRIDE"
 
     if [ -f "$OVERRIDE_DEST" ] && cmp -s "$TMP_OVERRIDE" "$OVERRIDE_DEST"; then
