@@ -136,7 +136,7 @@ ${C_BOLD}Tâches dans leur ordre d'exécution :${C_RESET}
   4. fonts         Installe JetBrainsMonoNL Nerd Font (desktop Linux)
   5. runtimes      Installe SDKMAN! et nvm (sans polluer ~/.zshrc)
   6. kde           Applique les thèmes KDE Plasma 6 Tokyo Night & Tokyo Day (switch auto lever/coucher), Konsole, HTML Clock + script KWin (Kickoff centré)
-  7. tmux          Configure ~/.tmux.conf + intégration Konsole (keytab, profils, raccourcis)
+  7. tmux          Relie ~/.tmux.conf au dépôt + intégration Konsole (keytab, profils, raccourcis)
   8. flatpak       Ajoute Flathub et installe les apps Flatpak par défaut
   9. ai            [opt-in] Ollama + service systemd + modèles FIM/Agent + Continue & Cline (IntelliJ / VS Code)
  10. msi-archiver  [opt-in] Active le timer systemd utilisateur d'archivage vers /mnt/HDD

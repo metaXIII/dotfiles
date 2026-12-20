@@ -10,8 +10,8 @@
 
 Le script [scripts/setup-tmux.sh](./scripts/setup-tmux.sh) :
 - installe `tmux` s'il n'est pas présent (`dnf` / `apt` / `pacman`) ;
-- génère `~/.tmux.conf` (shell `zsh`, TrueColor TokyoNight, `extended-keys`, souris, historique 50 000 lignes, raccourcis sans préfixe) ;
-- si **Konsole (KDE)** est détecté, configure le profil par défaut pour lancer `tmux` directement (sans double `exit`), crée un profil de secours `*(zsh sans tmux)*`, installe `tmux.keytab` et libère `Ctrl+(` / `Ctrl+)` dans `konsoleui.rc` afin d'éviter tout conflit avec les splits Konsole.
+- relie `~/.tmux.conf` au fichier du dépôt [`Linux/conf/tmux/tmux.conf`](./conf/tmux/tmux.conf) (shell `zsh` s'il existe, TrueColor TokyoNight, `extended-keys`, souris, historique 50 000 lignes, raccourcis sans préfixe) : modifier ce fichier suffit, puis `Ctrl + b` `r` ;
+- si **Konsole (KDE)** est détecté, configure le profil par défaut pour lancer `tmux` directement (sans double `exit`), crée un profil de secours `*(zsh sans tmux)*`, relie `tmux.keytab` au fichier du dépôt (`Linux/conf/tmux/tmux.keytab`) et libère `Ctrl+(` / `Ctrl+)` dans `konsoleui.rc` afin d'éviter tout conflit avec les splits Konsole.
 
 ```bash
 chmod +x ./scripts/setup-tmux.sh
