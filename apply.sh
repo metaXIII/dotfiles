@@ -771,7 +771,10 @@ print_recap() {
 
     # Rappel Nvidia si GPU Nvidia détecté sur Fedora bare-metal
     if [ "$IS_WSL" -eq 0 ] && [ "$DISTRO_ID" = "fedora" ] && command -v lspci >/dev/null 2>&1; then
-        if lspci 2>/dev/null | grep -qi nvidia && ! lsmod 2>/dev/null | grep -q '^nvidia'; then
+        # Pas de « cmd | grep -q » ici : avec pipefail, grep -q ferme le tube dès la
+        # première correspondance, la commande de gauche reçoit SIGPIPE et le tube
+        # entier est vu comme un échec (faux « module non chargé »).
+        if lspci 2>/dev/null | grep -i nvidia >/dev/null && ! grep -q '^nvidia ' /proc/modules; then
             printf '\n%sInfo matériel :%s GPU Nvidia détecté sans module chargé.\n' "$C_YELLOW" "$C_RESET"
             printf '  Suivez la procédure dédiée (avec reboot MOK) : Linux/Fedora/nvidia/readme.md\n'
         fi
