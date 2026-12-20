@@ -66,7 +66,7 @@ tokyo-theme auto     # Resynchronise immédiatement selon l'heure solaire
 ```
 
 ## IA locale (Ollama + Autocomplétion IntelliJ IDEA + Agent Cline)
-Configuration complète (installation Ollama, override systemd, modèles `qwen2.5-coder:3b` / `qwen3-coder:30b` ou profil laptop, plugin **Continue** pour l'autocomplétion FIM instantanée dans IntelliJ et **Cline** pour l'agent) : voir [`ai/readme.md`](./ai/readme.md).
+Configuration complète (installation Ollama, override systemd, modèles `qwen2.5-coder:3b` / `qwen3.5:9b`, contexte selon le profil, plugin **Continue** pour l'autocomplétion FIM instantanée dans IntelliJ et **Cline** pour l'agent) : voir [`ai/readme.md`](./ai/readme.md).
 
 ```bash
 chmod +x ./scripts/setup-ai.sh

@@ -591,7 +591,6 @@ task_flatpak() {
         "com.spotify.Client"
         "md.obsidian.Obsidian"
         "org.signal.Signal"
-        "org.gnome.World.PikaBackup"
     )
 
     local installed missing=() app

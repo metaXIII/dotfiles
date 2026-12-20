@@ -25,7 +25,7 @@ configuration Continue ~/.continue/config.yaml, plugins IntelliJ IDEA & VS Code)
 Options:
   --profile <auto|desktop|laptop>
                       Profil matériel (défaut: auto via VRAM GPU)
-                      - desktop (>= 12 Go VRAM) : qwen2.5-coder:3b + qwen3-coder:30b (ctx 32768)
+                      - desktop (>= 12 Go VRAM) : qwen2.5-coder:3b + qwen3.5:9b    (ctx 32768)
                       - laptop  (< 12 Go VRAM)  : qwen2.5-coder:1.5b + qwen3.5:9b   (ctx 16384)
   --dry-run           Simule les actions sans rien modifier
   --skip-systemd      Ne modifie pas /etc/systemd/system/ollama.service.d/override.conf
@@ -95,8 +95,8 @@ case "$PROFILE" in
     desktop)
         AUTOCOMPLETE_MODEL="qwen2.5-coder:3b"
         AUTOCOMPLETE_LABEL="Qwen2.5-Coder 3B (Autocomplete FIM)"
-        AGENT_MODEL="qwen3-coder:30b"
-        AGENT_LABEL="Qwen3-Coder 30B (Agent / Chat / Edit)"
+        AGENT_MODEL="qwen3.5:9b"
+        AGENT_LABEL="Qwen3.5 9B (Agent / Chat / Edit)"
         OLLAMA_CONTEXT="32768"
         ;;
     laptop)
@@ -234,8 +234,8 @@ trap 'rm -f "${TMP_OVERRIDE:-}" "$TMP_CONTINUE"' EXIT
 sed \
     -e "s|name: Qwen2\.5-Coder 3B (Autocomplete FIM)|name: $AUTOCOMPLETE_LABEL|" \
     -e "s|model: qwen2\.5-coder:3b|model: $AUTOCOMPLETE_MODEL|" \
-    -e "s|name: Qwen3-Coder 30B (Agent / Chat / Edit)|name: $AGENT_LABEL|" \
-    -e "s|model: qwen3-coder:30b|model: $AGENT_MODEL|" \
+    -e "s|name: Qwen3\.5 9B (Agent / Chat / Edit)|name: $AGENT_LABEL|" \
+    -e "s|model: qwen3\.5:9b|model: $AGENT_MODEL|" \
     -e "s|contextLength: 32768|contextLength: $OLLAMA_CONTEXT|" \
     "$AI_DIR/continue-config.yaml" > "$TMP_CONTINUE"
 
