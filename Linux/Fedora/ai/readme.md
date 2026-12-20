@@ -20,9 +20,9 @@ Contrairement au chat ou à un agent qui lit plusieurs fichiers et réfléchit p
 | Rôle | Modèle (`desktop`, RTX 5080 16 Go VRAM) | Modèle (`laptop`, XPS 9510 4 Go VRAM) | Plugin IntelliJ | Pourquoi ce choix |
 | :--- | :--- | :--- | :--- | :--- |
 | **Autocomplétion instantanée (FIM)** | `qwen2.5-coder:3b` (~1,9 Go) | `qwen2.5-coder:1.5b` (~1 Go) | **Continue** *(ou ProxyAI)* | Entraîné pour le FIM, contexte court (`4096`), latence quasi nulle |
-| **Agent / Refactor / Chat local** | `qwen3-coder:30b` (~19 Go, MoE 3,3B actifs) | `qwen3.5:9b` (~6 Go) | **Cline** *(+ chat Continue)* | Conçu pour l'appel d'outils et les grands contextes (`32768` / `16384`) |
+| **Agent / Refactor / Chat local** | `qwen3.5:9b` (~6,6 Go) | `qwen3.5:9b` (~6 Go) | **Cline** *(+ chat Continue)* | Conçu pour l'appel d'outils et les grands contextes (`32768` / `16384`) |
 
-> **Note matériel (RTX 5080 — 16 Go VRAM / 32 Go RAM)** : `qwen3-coder:30b` pèse ~19 Go en Q4 (+ ~2 Go de KV cache à 32k) et déborde donc en RAM système, mais son architecture **MoE (~3,3B de paramètres actifs par token)** reste fluide. Avec `OLLAMA_MAX_LOADED_MODELS=2`, si le `30b` est chargé en premier (saturant la VRAM), surveillez `ollama ps` : `qwen2.5-coder:3b` (1,9 Go) peut sinon être basculé sur CPU ou déclencher un déchargement du `30b`. En cas de lenteur d'autocomplétion après une session agent, passez `OLLAMA_MAX_LOADED_MODELS=1` ou chargez d'abord le `3b`.
+> **Note matériel (RTX 5080 — 16 Go VRAM)** : le modèle doit tenir **entièrement** dans la VRAM (poids + KV cache), sinon il déborde sur le CPU et devient lent. L'ancien `qwen3-coder:30b` (~19 Go) débordait ; `qwen3.5:9b` (~6,6 Go) tourne à 100 % GPU (~95 tokens/s, vérifié le 20/12/2026 avec `ollama ps`). Alternative code : `qwen2.5-coder:14b` (~9 Go).
 
 ---
 
@@ -40,7 +40,7 @@ chmod +x ../scripts/setup-ai.sh
 ../scripts/setup-ai.sh
 
 # Options utiles :
-../scripts/setup-ai.sh --profile desktop       # Force qwen2.5-coder:3b + qwen3-coder:30b (ctx 32768)
+../scripts/setup-ai.sh --profile desktop       # Force qwen2.5-coder:3b + qwen3.5:9b (ctx 32768)
 ../scripts/setup-ai.sh --profile laptop        # Force qwen2.5-coder:1.5b + qwen3.5:9b (ctx 16384)
 ../scripts/setup-ai.sh --skip-plugins          # Utile si IntelliJ IDEA est actuellement ouvert
 ../scripts/setup-ai.sh --skip-systemd          # Sans modification sudo de systemd
@@ -126,7 +126,7 @@ sudo systemctl restart ollama
 ```bash
 # Modèles recommandés (profil desktop)
 ollama pull qwen2.5-coder:3b
-ollama pull qwen3-coder:30b
+ollama pull qwen3.5:9b
 
 # Vérifier les modèles installés
 ollama list
@@ -163,7 +163,7 @@ cp ./continue-config.yaml ~/.continue/config.yaml
 
 Points clés de cette configuration :
 - `qwen2.5-coder:3b` a le rôle **`autocomplete`** avec `contextLength: 4096` (évite d'allouer 32k de contexte pour de l'autocomplétion !), `debounceDelay: 250`, `maxPromptTokens: 1024` et `onlyMyCode: true` *(les complétions multi-lignes restent gérées par le réglage Continue User Settings, à `auto` par défaut)*.
-- `qwen3-coder:30b` a les rôles **`chat`**, **`edit`**, **`apply`** avec `contextLength: 32768`.
+- `qwen3.5:9b` a les rôles **`chat`**, **`edit`**, **`apply`** avec `contextLength: 32768`.
 
 #### C. Réglages finaux dans l'interface IntelliJ IDEA
 
@@ -177,7 +177,7 @@ Points clés de cette configuration :
    - Ouvrez le panneau **Cline** > icône ⚙️ (*Settings*).
    - **API Provider** : `Ollama`
    - **Base URL** : `http://localhost:11434`
-   - **Model ID** : `qwen3-coder:30b`
+   - **Model ID** : `qwen3.5:9b`
    - **Context Window** : `32768`
 
 #### D. Alternative 100 % graphique : ProxyAI (ex-CodeGPT)
