@@ -135,8 +135,8 @@ ${C_BOLD}Tâches dans leur ordre d'exécution :${C_RESET}
   6. keyboard-fr   [opt-in] Bascule clavier session + système + initramfs/LUKS en AZERTY
   7. keyboard-en   [opt-in] Bascule clavier session + système + initramfs/LUKS en QWERTY
 
-${C_DIM}Note : Les drivers Nvidia (Linux/Fedora/nvidia/readme.md) nécessitent un reboot MOK
-Secure Boot et restent volontairement hors chaînage automatique.${C_RESET}
+${C_DIM}Note : sur Fedora, les drivers NVIDIA sont installés par Ansible (nvidia.yml) ;
+la procédure manuelle avec reboot MOK reste dans Linux/Fedora/nvidia/readme.md.${C_RESET}
 EOF
 }
 
