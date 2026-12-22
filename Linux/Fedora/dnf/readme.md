@@ -1,6 +1,6 @@
 # dnf config
 
-Le fichier prêt à l'emploi se trouve dans [`dnf.conf`](./dnf.conf) et est déployé automatiquement vers `/etc/dnf/dnf.conf` par `apply.sh --tags dnf`.
+Le fichier prêt à l'emploi se trouve dans [`dnf.conf`](./dnf.conf) et est déployé automatiquement vers `/etc/dnf/dnf.conf` par le rôle Ansible `poste` (dépôt `homelab`).
 
 location: `/etc/dnf/dnf.conf` :
 

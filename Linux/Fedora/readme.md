@@ -1,21 +1,8 @@
 # Fedora Settings
 
-> **Orchestration automatique** : toutes les étapes ci-dessous (sauf les drivers Nvidia qui demandent un reboot MOK) sont chaînées dans le bon ordre par [`../../apply.sh`](../../apply.sh) :
-> ```bash
-> ../../apply.sh --profile fedora        # Standard (dnf, packages, dotfiles, fonts, runtimes, kde, tmux, flatpak)
-> ../../apply.sh --profile fedora-full   # + IA locale (Ollama + Continue + Cline)
-> ../../apply.sh --profile fedora-msi    # + archivage HDD MSI
-> ```
+> **Configuration automatique : Ansible** (dépôt privé `homelab`). Sur un PC Fedora, le poste se configure avec `ansible-playbook poste.yml -K` (rôles `poste` et `bureau`), puis `ollama.yml`, `snapper.yml`, `nvidia.yml`, `pare-feu.yml`, `restic.yml`. Les fichiers de ce dossier (`conf/`, `dnf/dnf.conf`, `scripts/switch-kde-theme.sh`...) restent la source : Ansible les relie ou les copie depuis `~/Lab/dotfiles`.
 >
-> **Ordre manuel recommandé** si vous lancez les commandes une par une :
-> 1. [`dnf`](./dnf/readme.md) (`/etc/dnf/dnf.conf`)
-> 2. `zsh` + `oh-my-posh` + dotfiles (`conf/.zshrc`, `conf/.config/zsh/*`)
-> 3. [`fonts`](./fonts/readme.md) (`JetBrainsMonoNL Nerd Font`)
-> 4. `SDKMAN!` et `nvm`
-> 5. `./scripts/setup-kde-tokyonight.sh` (avant `setup-tmux.sh` pour créer le profil Konsole `TokyoNight.profile`)
-> 6. `../scripts/setup-tmux.sh`
-> 7. [`apps`](./apps/readme.md) (Flatpak)
-> 8. Optionnel : IA locale, clavier (`./scripts/switch-fr.sh` / `./scripts/switch-en.sh`), [`nvidia`](./nvidia/readme.md)
+> Les étapes ci-dessous décrivent la configuration **à la main** (sans Ansible), pour mémoire ou dépannage.
 
 ## default shell ZSH
 

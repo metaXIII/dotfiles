@@ -2,12 +2,15 @@
 # ==============================================================================
 # apply.sh — Orchestrateur idempotent "façon Ansible" pour ces dotfiles Linux
 # ==============================================================================
+# Fedora (PC physiques) : le poste est configuré par Ansible (dépôt privé homelab,
+# rôles poste, bureau, ollama...). Les fichiers restent ici ; apply.sh sert à WSL
+# et aux tâches ponctuelles (msi-archiver, keyboard-fr, keyboard-en).
+#
 # Usage :
-#   ./apply.sh                          # Profil auto (détecte Fedora / WSL / KDE)
+#   ./apply.sh                          # Profil auto (WSL -> wsl ; Fedora -> rappel Ansible)
 #   ./apply.sh --dry-run                # Simule sans rien modifier
-#   ./apply.sh --profile fedora-full    # Profil complet (+ IA locale)
 #   ./apply.sh --tags dotfiles,tmux     # Exécute uniquement certains tags
-#   ./apply.sh --skip flatpak,kde       # Exclut certains tags
+#   ./apply.sh --skip runtimes          # Exclut certains tags
 #   ./apply.sh --list                   # Liste profils et tâches dans l'ordre
 # ==============================================================================
 
@@ -49,15 +52,10 @@ declare -a NOTES=()
 
 # Ordre canonique d'exécution de toutes les tâches
 ALL_TASKS=(
-    "dnf"
     "packages"
     "dotfiles"
-    "fonts"
     "runtimes"
-    "kde"
     "tmux"
-    "flatpak"
-    "ai"
     "msi-archiver"
     "keyboard-fr"
     "keyboard-en"
@@ -95,11 +93,12 @@ usage() {
 ${C_BOLD}Usage :${C_RESET} ./apply.sh [OPTIONS]
 
 Orchestrateur idempotent façon Ansible pour déployer ces dotfiles Linux
-(Fedora bare-metal, KDE Plasma 6, WSL, tmux, etc.) dans le bon ordre.
+(WSL, tmux, etc.) dans le bon ordre. Sur Fedora (PC physiques), le poste est
+configuré par Ansible (dépôt homelab : ansible-playbook poste.yml -K).
 
 ${C_BOLD}Options :${C_RESET}
   -p, --profile <nom>     Profil à appliquer (défaut : auto)
-                          Valeurs : auto, fedora, fedora-full, fedora-msi, wsl, minimal
+                          Valeurs : auto, wsl, minimal
   -t, --tags <t1,t2,...>  Exécute uniquement les tâches listées (alias : --only)
   -s, --skip <t1,t2,...>  Ignore les tâches listées
   -n, --dry-run, --check  Mode simulation : affiche les actions sans rien modifier
@@ -109,12 +108,11 @@ ${C_BOLD}Options :${C_RESET}
   -h, --help              Affiche cette aide
 
 ${C_BOLD}Exemples :${C_RESET}
-  ./apply.sh                                  # Auto-détection (Fedora ou WSL)
+  ./apply.sh                                  # Auto-détection (WSL)
   ./apply.sh --dry-run                        # Vérifie ce qui serait appliqué
-  ./apply.sh --profile fedora-full            # Fedora + IA locale (Ollama + Continue + Cline)
-  ./apply.sh --profile fedora-msi             # Fedora + archivage HDD MSI
-  ./apply.sh --tags dotfiles,kde,tmux         # Relance uniquement ces 3 étapes
-  ./apply.sh --skip flatpak                   # Tout sauf les apps Flatpak
+  ./apply.sh --tags dotfiles,tmux             # Relance uniquement ces 2 étapes
+  ./apply.sh --skip runtimes                  # Tout sauf SDKMAN! / nvm
+  ./apply.sh --tags msi-archiver              # Archivage HDD MSI
   ./apply.sh --tags keyboard-fr               # Passe le clavier + LUKS en AZERTY
 EOF
 }
@@ -122,26 +120,20 @@ EOF
 list_tasks() {
     cat <<EOF
 ${C_BOLD}Profils disponibles :${C_RESET}
-  auto         Détecte l'environnement (WSL -> wsl, Fedora -> fedora, autre -> minimal)
-  fedora       dnf, packages, dotfiles, fonts, runtimes, kde, tmux, flatpak
-  fedora-full  fedora + ai (Ollama + Continue + Cline sur IntelliJ / VS Code)
-  fedora-msi   fedora + msi-archiver (systemd user timer vers /mnt/HDD)
+  auto         Détecte l'environnement (WSL -> wsl, Fedora -> rappel Ansible, autre -> minimal)
   wsl          packages, dotfiles, runtimes, tmux
   minimal      packages, dotfiles, tmux
 
+  Fedora (PC physiques) : Ansible, dépôt homelab (poste.yml, ollama.yml...).
+
 ${C_BOLD}Tâches dans leur ordre d'exécution :${C_RESET}
-  1. dnf           Déploie /etc/dnf/dnf.conf (Fedora bare-metal)
-  2. packages      Installe zsh, oh-my-posh, git, curl, wget, neovim, rsync, unzip, tmux + shell zsh
-  3. dotfiles      Déploie ~/.zshrc et ~/.config/zsh/{aliases.cfg,env.cfg,zen.toml}
-  4. fonts         Installe JetBrainsMonoNL Nerd Font (desktop Linux)
-  5. runtimes      Installe SDKMAN! et nvm (sans polluer ~/.zshrc)
-  6. kde           Applique les thèmes KDE Plasma 6 Tokyo Night & Tokyo Day (switch auto lever/coucher), Konsole, HTML Clock + script KWin (Kickoff centré)
-  7. tmux          Relie ~/.tmux.conf au dépôt + intégration Konsole (keytab, profils, raccourcis)
-  8. flatpak       Ajoute Flathub et installe les apps Flatpak par défaut
-  9. ai            [opt-in] Ollama + service systemd + modèles FIM/Agent + Continue & Cline (IntelliJ / VS Code)
- 10. msi-archiver  [opt-in] Active le timer systemd utilisateur d'archivage vers /mnt/HDD
- 11. keyboard-fr   [opt-in] Bascule clavier session + système + initramfs/LUKS en AZERTY
- 12. keyboard-en   [opt-in] Bascule clavier session + système + initramfs/LUKS en QWERTY
+  1. packages      Installe zsh, oh-my-posh, git, curl, wget, neovim, rsync, unzip, tmux + shell zsh
+  2. dotfiles      Déploie ~/.zshrc et ~/.config/zsh/{aliases.cfg,env.cfg,zen.toml}
+  3. runtimes      Installe SDKMAN! et nvm (sans polluer ~/.zshrc)
+  4. tmux          Relie ~/.tmux.conf au dépôt + intégration Konsole (keytab, profils, raccourcis)
+  5. msi-archiver  [opt-in] Active le timer systemd utilisateur d'archivage vers /mnt/HDD
+  6. keyboard-fr   [opt-in] Bascule clavier session + système + initramfs/LUKS en AZERTY
+  7. keyboard-en   [opt-in] Bascule clavier session + système + initramfs/LUKS en QWERTY
 
 ${C_DIM}Note : Les drivers Nvidia (Linux/Fedora/nvidia/readme.md) nécessitent un reboot MOK
 Secure Boot et restent volontairement hors chaînage automatique.${C_RESET}
@@ -285,50 +277,18 @@ resolve_profile() {
     fi
 
     case "$PROFILE" in
-        fedora)      echo "dnf,packages,dotfiles,fonts,runtimes,kde,tmux,flatpak" ;;
-        fedora-full) echo "dnf,packages,dotfiles,fonts,runtimes,kde,tmux,flatpak,ai" ;;
-        fedora-msi)  echo "dnf,packages,dotfiles,fonts,runtimes,kde,tmux,flatpak,msi-archiver" ;;
+        fedora)      echo "" ;;
         wsl)         echo "packages,dotfiles,runtimes,tmux" ;;
         minimal)     echo "packages,dotfiles,tmux" ;;
         *)
             echo "${C_RED}[X] Profil inconnu : $PROFILE${C_RESET}" >&2
-            echo "Profils valides : auto, fedora, fedora-full, fedora-msi, wsl, minimal" >&2
+            echo "Profils valides : auto, wsl, minimal" >&2
             exit 1
             ;;
     esac
 }
 
 # --- Définition des tâches ----------------------------------------------------
-
-task_dnf() {
-    task_header "dnf" "Configuration optimisée /etc/dnf/dnf.conf"
-
-    if [ "$IS_WSL" -eq 1 ] || [ "$PKG_MGR" != "dnf" ]; then
-        status_skipped "Réservé à Fedora bare-metal (détecté : distro=$DISTRO_ID, wsl=$IS_WSL)."
-        return 0
-    fi
-
-    local src="$REPO_DIR/Linux/Fedora/dnf/dnf.conf"
-    local dst="/etc/dnf/dnf.conf"
-
-    if [ -f "$dst" ] && cmp -s "$src" "$dst"; then
-        status_ok "$dst est déjà synchronisé."
-        return 0
-    fi
-
-    if [ "$DRY_RUN" -eq 1 ]; then
-        status_dryrun "Déploierait $src vers $dst (avec sauvegarde .bak)."
-        return 0
-    fi
-
-    if [ -f "$dst" ]; then
-        local bak="${dst}.bak.$(date +%Y%m%d%H%M%S)"
-        sudo cp "$dst" "$bak"
-        info "Sauvegarde créée : $bak"
-    fi
-    sudo cp "$src" "$dst"
-    status_changed "$dst mis à jour."
-}
 
 task_packages() {
     task_header "packages" "Paquets de base, Oh My Posh et shell par défaut Zsh"
@@ -476,36 +436,6 @@ task_dotfiles() {
     fi
 }
 
-task_fonts() {
-    task_header "fonts" "Police JetBrainsMonoNL Nerd Font"
-
-    if [ "$IS_WSL" -eq 1 ]; then
-        status_skipped "Non nécessaire sous WSL (la police se configure dans Windows Terminal)."
-        return 0
-    fi
-
-    local font_dir="$HOME/.local/share/fonts"
-    local font_file="$font_dir/JetBrainsMonoNLNerdFont-Regular.ttf"
-    local font_url="https://raw.githubusercontent.com/ryanoasis/nerd-fonts/master/patched-fonts/JetBrainsMono/NoLigatures/Regular/JetBrainsMonoNLNerdFont-Regular.ttf"
-
-    if [ -s "$font_file" ]; then
-        status_ok "JetBrainsMonoNL Nerd Font déjà installée."
-        return 0
-    fi
-
-    if [ "$DRY_RUN" -eq 1 ]; then
-        status_dryrun "Téléchargerait JetBrainsMonoNLNerdFont-Regular.ttf et lancerait fc-cache."
-        return 0
-    fi
-
-    mkdir -p "$font_dir"
-    curl -fsSL -o "$font_file" "$font_url"
-    if command -v fc-cache >/dev/null 2>&1; then
-        fc-cache -f "$font_dir"
-    fi
-    status_changed "JetBrainsMonoNL Nerd Font installée et cache polices rafraîchi."
-}
-
 task_runtimes() {
     task_header "runtimes" "Runtimes de développement (SDKMAN! et nvm)"
 
@@ -544,26 +474,6 @@ task_runtimes() {
     fi
 }
 
-task_kde() {
-    task_header "kde" "Thèmes KDE Plasma 6 Tokyo Night / Tokyo Day (switch auto solaire), Konsole 90 % et HTML Clock"
-
-    if [ "$HAS_KDE" -eq 0 ] && ! csv_contains "$ONLY_TAGS" "kde"; then
-        status_skipped "Environnement KDE Plasma / Konsole non détecté."
-        return 0
-    fi
-
-    local script="$REPO_DIR/Linux/Fedora/scripts/setup-kde-tokyonight.sh"
-    if [ "$DRY_RUN" -eq 1 ]; then
-        status_dryrun "Exécuterait $script"
-        return 0
-    fi
-
-    bash "$script"
-    status_changed "Configuration KDE Plasma 6 (Tokyo Night / Tokyo Day + timer solaire) / Konsole / HTML Clock appliquée."
-    add_note "Switch manuel disponible à tout moment via 'tokyo-theme day | night | toggle | auto | status' (config : ~/.config/tokyo-theme.conf)."
-    add_note "Si le widget 'HTML Clock' n'est pas encore sur votre panneau KDE, ajoutez-le puis relancez './apply.sh --tags kde'."
-}
-
 task_tmux() {
     task_header "tmux" "Configuration tmux (style Windows Terminal) + intégration Konsole"
 
@@ -575,64 +485,6 @@ task_tmux() {
 
     bash "$script"
     status_changed "Configuration tmux + intégration Konsole appliquée."
-}
-
-task_flatpak() {
-    task_header "flatpak" "Applications Flatpak par défaut (Flathub)"
-
-    if [ "$IS_WSL" -eq 1 ] || ! command -v flatpak >/dev/null 2>&1; then
-        status_skipped "Flatpak non disponible ou environnement WSL."
-        return 0
-    fi
-
-    local apps=(
-        "net.davidotek.pupgui2"
-        "com.bitwarden.desktop"
-        "com.spotify.Client"
-        "md.obsidian.Obsidian"
-        "org.signal.Signal"
-    )
-
-    local installed missing=() app
-    installed="$(flatpak list --app --columns=application 2>/dev/null || true)"
-    for app in "${apps[@]}"; do
-        if ! grep -Fxq "$app" <<< "$installed"; then
-            missing+=("$app")
-        fi
-    done
-
-    if [ "${#missing[@]}" -eq 0 ]; then
-        status_ok "Toutes les applications Flatpak sont déjà installées."
-        return 0
-    fi
-
-    if [ "$DRY_RUN" -eq 1 ]; then
-        status_dryrun "Configurerait Flathub et installerait : ${missing[*]}"
-        return 0
-    fi
-
-    flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-    flatpak install -y flathub "${missing[@]}"
-    status_changed "Applications Flatpak installées : ${missing[*]}"
-}
-
-task_ai() {
-    task_header "ai" "IA locale (Ollama + service systemd + Continue FIM + Cline)"
-
-    local script="$REPO_DIR/Linux/Fedora/scripts/setup-ai.sh"
-    if [ ! -f "$script" ]; then
-        status_skipped "Script introuvable : $script"
-        return 0
-    fi
-
-    if [ "$DRY_RUN" -eq 1 ]; then
-        bash "$script" --dry-run
-        status_dryrun "Exécuterait $script"
-        return 0
-    fi
-
-    bash "$script"
-    status_changed "Outils IA locaux configurés (voir Linux/Fedora/ai/readme.md)."
 }
 
 task_msi_archiver() {
@@ -704,6 +556,21 @@ if [ "$PROFILE" = "auto" ]; then
 fi
 
 PROFILE_TASKS="$(resolve_profile)"
+
+# Fedora (PC physiques) : plus aucune tâche par défaut, c'est Ansible qui configure le poste.
+if [ "$PROFILE" = "fedora" ] && [ -z "$ONLY_TAGS" ]; then
+    cat <<EOF
+${C_BOLD}Fedora détecté :${C_RESET} le poste se configure maintenant avec Ansible (dépôt homelab).
+
+  cd ~/Lab/homelab
+  ansible-playbook poste.yml -K --check --diff    ${C_DIM}# simulation${C_RESET}
+  ansible-playbook poste.yml -K                   ${C_DIM}# application${C_RESET}
+
+  Autres playbooks : ollama.yml, snapper.yml, nvidia.yml, pare-feu.yml, restic.yml.
+  Tâches ponctuelles encore ici : ./apply.sh --tags msi-archiver | keyboard-fr | keyboard-en
+EOF
+    exit 0
+fi
 
 # Valider les tags demandés dans --tags / --skip
 validate_csv_tags() {

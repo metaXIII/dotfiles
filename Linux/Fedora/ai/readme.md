@@ -48,7 +48,7 @@ chmod +x ../scripts/setup-ai.sh
 ../scripts/setup-ai.sh --skip-systemd          # Sans modification sudo de systemd
 ```
 
-> Ce script est aussi appelé automatiquement par `./apply.sh --profile fedora-full` ou `./apply.sh --tags ai` depuis la racine du dépôt.
+> Sur les PC Fedora, le serveur Ollama et les modèles sont maintenant décrits par le rôle Ansible `ollama` (dépôt `homelab`, `ansible-playbook ollama.yml -K`). Ce script n'est plus appelé par `apply.sh` ; il reste utilisable à la main (par exemple pour Continue / Cline).
 
 ---
 
